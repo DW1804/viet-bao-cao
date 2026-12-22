@@ -1,0 +1,8 @@
+# Danh sách yêu cầu chỉnh sửa báo cáo
+
+- [ ] R1 (Toàn bài — Bảng ma trận và sơ đồ) Chuyển toàn bộ các bảng ma trận hoặc sơ đồ luồng dạng chữ/bảng phức tạp sang dạng ảnh/sơ đồ trực quan; thay bằng đánh dấu vị trí cần chèn hình (ghi rõ số hiệu hình, nội dung cần vẽ và chú thích) thay vì để dạng bảng chữ.
+- [ ] R2 (Phần Ma trận truy vết) Bổ sung phần chú thích đầy đủ và giải thích rõ ý nghĩa từng mã ký hiệu kiểm thử (đặc biệt là C1–C3 và các mã liên quan) ngay trước ma trận để người đọc hiểu ngay; rà soát tính đồng bộ giữa các mã trong ma trận với nội dung toàn bài.
+- [ ] R3 (Toàn bài — Thuật ngữ & ký hiệu) Hạn chế tối đa cách viết tiếng Việt mở ngoặc tiếng Anh lặp lại; loại bỏ hoàn toàn tên biến, tên trường cơ sở dữ liệu, tên hàm hay ký hiệu code thô (như `x_erp_reject_reason`,...) trong văn xuôi thân bài, diễn đạt lại bằng tiếng Việt học thuật tự nhiên.
+- [ ] R4 (Toàn bài — Rà soát nội dung AI & mã Git) Kiểm tra kỹ và xóa sạch toàn bộ mã commit Git (ví dụ: `abcdhshhd`, `cfb3fe3`, `ccbe0b5`...) cùng các nhãn nháp/dấu vết sinh tự động bởi AI trong báo cáo; đảm bảo văn phong khách quan, chuẩn mực học thuật.
+- [ ] R5 (Toàn bài — Phạm vi nội dung) Trình bày ngắn gọn, cô đọng, bám sát đúng phạm vi (scope) của từng chương và từng tiểu mục; cắt bỏ các chi tiết kỹ thuật vụn vặt hoặc giải thích lan man.
+- [ ] R6 (Toàn bài — Ngôn ngữ & độ dễ đọc) Biên tập lại câu văn mạch lạc, thuần Việt, dễ hiểu; khắc phục triệt để tình trạng chèn tiếng Anh xen kẽ tiếng Việt dày đặc gây khó đọc, giữ nguyên số liệu và ý nghĩa học thuật.
