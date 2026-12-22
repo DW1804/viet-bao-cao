@@ -8,9 +8,9 @@
   Sinh viên thực hiện                1\. Nguyễn Đại Tùng (23521742) --- Lõi Học máy, XAI & Nền tảng SupplyForge AI\
                                      2\. Đỗ Văn Vũ (23521804) --- Phân tích Nghiệp vụ, Tích hợp Odoo ERP & Đánh giá kinh tế
 
-  Mục đích tài liệu này              Cô đọng 21 chương báo cáo kỹ thuật Odoo ERP thành các cụm chuẩn học thuật để ghép trực tiếp vào khung 6 chương KLTN chung; đã đồng bộ thuật ngữ, tách rõ hai bối cảnh dữ liệu và giữ chỗ chờ cho Mục khảo sát & Mục 4.6.
+  Mục đích tài liệu này              Cô đọng 21 chương báo cáo kỹ thuật Odoo ERP thành các cụm chuẩn học thuật để ghép trực tiếp vào khung 6 chương KLTN chung; đã đồng bộ thuật ngữ, tách rõ hai bối cảnh dữ liệu và giữ chỗ chờ cho mục khảo sát.
 
-  Ngày chuẩn bị bản ghép             Tháng 12/2026 (đồng bộ bản chốt Odoo tag dx-hotfix-20261216-final, commit c68f4f0)
+  Ngày chuẩn bị bản ghép             Tháng 12/2026 (đồng bộ bản chốt phân hệ Odoo ERP)
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 **Bảng 1.2. Quy ước ký hiệu dùng xuyên suốt phần Nghiệp vụ & ERP**
@@ -18,7 +18,7 @@
   --------------------------------------------------------------------------------------------------------------------------------------
   **Ký hiệu**                        **Ý nghĩa**
   ---------------------------------- ---------------------------------------------------------------------------------------------------
-  \[ST\]                             Số thật, đọc trực tiếp từ cơ sở dữ liệu SupplyForceAI hoặc tập dữ liệu gốc vanhanh.products.
+  \[ST\]                             Số thật, đọc trực tiếp từ cơ sở dữ liệu SupplyForceAI hoặc tập dữ liệu sản phẩm gốc.
 
   \[TT\]                             Tham chiếu mặt bằng giá niêm yết công khai trên thị trường (hạ tầng đám mây, bản quyền phần mềm).
 
@@ -31,69 +31,57 @@
 
 ## 1.3.2. Mục tiêu cụ thể (Bổ sung mục tiêu tích hợp vận hành & khả thi)
 
-- Mô hình hóa quy trình quản lý tồn kho hiện tại (AS-IS) và mục tiêu (TO-BE), đặc tả ánh xạ dữ liệu đa nguồn (SF-DM-001), đồng thời cấu hình và phát triển phân hệ quản trị dịch vụ trên nền tảng Odoo 18 Community (module sf_risk_snapshot) có cơ chế kiểm soát kép ở tầng dữ liệu, nhật ký giao dịch bất biến và quản trị thuê bao định kỳ.
+- Mô hình hóa quy trình quản lý tồn kho hiện tại và mục tiêu, đặc tả ánh xạ dữ liệu đa nguồn (SF-DM-001), đồng thời cấu hình và phát triển phân hệ quản trị dịch vụ trên nền tảng Odoo 18 Community có cơ chế kiểm soát kép ở tầng dữ liệu, nhật ký giao dịch bất biến và quản trị thuê bao định kỳ.
 
-- Kiểm thử chấp nhận (UAT), xác minh khả năng tái lập cấu hình của phân hệ Odoo ERP và xây dựng mô hình đánh giá chi phí -- lợi ích (tách biệt góc nhìn nhà cung cấp và nhà bán hàng) làm cơ sở cho khả năng áp dụng thực tiễn tại nhóm nhà bán hàng SME Việt Nam.
+- Kiểm thử chấp nhận người dùng, xác minh khả năng tái lập cấu hình của phân hệ Odoo ERP và xây dựng mô hình đánh giá chi phí – lợi ích tách biệt giữa góc nhìn nhà cung cấp và nhà bán hàng, làm cơ sở đánh giá khả năng áp dụng thực tiễn cho doanh nghiệp vừa và nhỏ (SME) tại Việt Nam.
 
 ## 1.3.3. Câu hỏi nghiên cứu (Bổ sung RQ5)
 
 **RQ5.** Hệ thống hỗ trợ quyết định nhận diện rủi ro hàng bán chậm cần được tích hợp vào quy trình vận hành CRM/ERP như thế nào (về phân quyền kiểm soát kép, ánh xạ dữ liệu, đồng bộ hai chiều và quản trị thuê bao) để bảo đảm tính nhất quán dữ liệu, khả năng truy vết và tính khả thi kinh tế đối với nhà bán hàng SME?
 
-## 1.4.2 -- 1.4.3. Phân định hai bối cảnh dữ liệu và cầu nối thang đo rủi ro
+## 1.4.2 – 1.4.3. Phân định hai bối cảnh dữ liệu và cầu nối thang đo rủi ro
 
 Để bảo đảm tính chặt chẽ khoa học giữa phần nghiên cứu mô hình và phần tích hợp vận hành ERP, khóa luận tách bạch rõ hai bối cảnh dữ liệu và hai cấp độ rủi ro:
 
-- **Bối cảnh thực nghiệm mô hình (cấp SKU --- 4 mức):** Trong tập dữ liệu giao dịch Shopee ngành Mẹ & Bé (22/04/2021 -- 15/12/2025, 940 SKU có giao dịch trên tổng số 1.335 sản phẩm), dữ liệu không có lịch sử tồn kho theo thời điểm và chỉ 88/1.335 sản phẩm (6,59%) có ghi nhận giá vốn gốc (1.247 giá trị còn lại được điền bổ sung). Do đó, mọi kết luận thực nghiệm mô hình ở Chương 3 và Mục 5.2 dừng ở proxy rủi ro lượng giao dịch ghi nhận thấp trong 60 ngày tới ở cấp từng SKU theo bốn mức: CRITICAL, HIGH_RISK, MEDIUM_RISK và LOW_RISK; không suy diễn thành tồn kho dư thừa hay quan hệ nhân quả từ SHAP.
+- **Bối cảnh thực nghiệm mô hình (cấp SKU — 4 mức):** Trong tập dữ liệu giao dịch Shopee ngành Mẹ & Bé (22/04/2021 – 15/12/2025, 940 SKU có giao dịch trên tổng số 1.335 sản phẩm), dữ liệu không có lịch sử tồn kho theo thời điểm và chỉ 88/1.335 sản phẩm (6,59%) có ghi nhận giá vốn gốc (1.247 giá trị còn lại được điền bổ sung). Do đó, mọi kết luận thực nghiệm mô hình ở Chương 3 và Mục 5.2 dừng ở proxy rủi ro lượng giao dịch ghi nhận thấp trong 60 ngày tới ở cấp từng SKU theo bốn mức: CRITICAL, HIGH_RISK, MEDIUM_RISK và LOW_RISK; không suy diễn thành tồn kho dư thừa hay quan hệ nhân quả từ SHAP.
 
-- **Bối cảnh vận hành tích hợp ERP (cấp cửa hàng --- 3 mức churn_risk):** Khi nhà bán hàng kết nối hệ thống quản trị của họ (Odoo khách hàng, quyền chỉ đọc tối thiểu 6 mô hình gồm tồn kho thực tế stock.quant và chi tiết đơn bán .order.line) với SupplyForge AI, phân hệ quản trị nội bộ (Odoo back-office SupplyForceAI) tiếp nhận bản ghi tổng hợp rủi ro ở cấp cửa hàng (tenant). Tại cấp cửa hàng, chỉ số rủi ro rời bỏ (churn_risk) được tổng hợp thành ba mức dựa trên tỷ lệ phần trăm SKU rơi vào trạng thái CRITICAL: Cao (≥ 40%), Trung bình (20% -- \< 40%) và Thấp (\< 20%). Các phân tích định lượng thiệt hại vốn tồn (Mục 4.2.1) và mô hình chi phí -- lợi ích (Mục 5.5) được đặt trong bối cảnh vận hành có dữ liệu tồn kho/giá vốn và gắn nhãn giả định \[GD\] tường minh.
+- **Bối cảnh vận hành tích hợp ERP (cấp cửa hàng — 3 mức rủi ro rời bỏ):** Khi nhà bán hàng kết nối hệ thống quản trị của họ (quyền chỉ đọc tối thiểu sáu bảng dữ liệu, bao gồm tồn kho thực tế và chi tiết dòng đơn bán) với SupplyForge AI, phân hệ quản trị nội bộ (phân hệ quản trị nội bộ Odoo) tiếp nhận bản ghi tổng hợp rủi ro ở cấp cửa hàng. Tại cấp độ này, chỉ số rủi ro rời bỏ được tổng hợp thành ba mức dựa trên tỷ lệ phần trăm SKU rơi vào trạng thái CRITICAL: Cao (≥ 40%), Trung bình (20% – \< 40%) và Thấp (\< 20%). Các phân tích định lượng thiệt hại vốn tồn (Mục 4.2.1) và mô hình chi phí – lợi ích (Mục 5.5) được đặt trong bối cảnh vận hành có dữ liệu tồn kho/giá vốn và gắn nhãn giả định \[GD\] tường minh.
 
 ## 1.5. Cập nhật tóm tắt Chương 4 và Chương 5 trong Cấu trúc khóa luận
 
-- **Chương 4 -- Thiết kế và triển khai hệ thống:** Ngoài kiến trúc và triển khai lõi SupplyForge AI (nhập liệu, đặc trưng, dự báo, SHAP, API, Frontend, giám sát), chương bổ sung đầy đủ phần phân tích nghiệp vụ AS-IS/TO-BE, đặc tả ánh xạ dữ liệu SF-DM-001 và thiết kế, cấu hình, tích hợp phân hệ quản trị Odoo 18 ERP (Mục 4.1.2--4.2, 4.3.1.1, 4.5.1, 4.5.2.2, 4.8--4.9).
+- **Chương 4 – Thiết kế và triển khai hệ thống:** Ngoài kiến trúc và triển khai lõi SupplyForge AI (nhập liệu, đặc trưng, dự báo, giải thích SHAP, API, giao diện người dùng, giám sát), chương bổ sung đầy đủ phần phân tích nghiệp vụ hiện tại và mục tiêu, đặc tả ánh xạ dữ liệu SF-DM-001 cùng thiết kế, cấu hình và tích hợp phân hệ quản trị Odoo 18 ERP (Mục 4.1.2–4.2, 4.3.1.1, 4.5.1, 4.5.2.2, 4.8–4.9).
 
-- **Chương 5 -- Đánh giá, kết quả và thảo luận:** Bổ sung kết quả kiểm thử chấp nhận (UAT) và khả năng tái lập phân hệ Odoo ERP (Mục 5.4), mô hình đánh giá chi phí -- lợi ích và khả năng áp dụng thực tiễn (Mục 5.5), cùng thảo luận tổng hợp mười bài học kỹ thuật từ quá trình triển khai tích hợp (Mục 5.6).
+- **Chương 5 – Đánh giá, kết quả và thảo luận:** Bổ sung kết quả kiểm thử chấp nhận và khả năng tái lập phân hệ Odoo ERP (Mục 5.4), mô hình đánh giá chi phí – lợi ích và khả năng áp dụng thực tiễn (Mục 5.5), cùng thảo luận tổng hợp mười bài học kỹ thuật từ quá trình triển khai tích hợp (Mục 5.6).
 
 # PHẦN 2. CÁC MỤC THUỘC CHƯƠNG 4 --- PHÂN TÍCH NGHIỆP VỤ, KIẾN TRÚC TÍCH HỢP VÀ PHÂN HỆ ODOO ERP
 
 ## 4.1.2. Các bên liên quan, vai trò người dùng và bối cảnh sử dụng
 
-Hệ thống phục vụ đồng thời hai nhóm bối cảnh: (i) nhà bán hàng thương mại điện tử SME (quy mô khoảng 80--1.000 SKU, ngành Mẹ & Bé, Tạp hóa, Thời trang) cần nhận diện sớm SKU có rủi ro bán chậm để rà soát tồn kho; và (ii) đội ngũ vận hành dịch vụ nội bộ trên Odoo back-office gồm ba vai trò tách biệt nhằm bảo đảm kiểm soát kép (Bảng 4.2).
+Hệ thống phục vụ đồng thời hai nhóm bối cảnh: (i) nhà bán hàng thương mại điện tử SME (quy mô khoảng 80–1.000 SKU, ngành Mẹ & Bé, Tạp hóa, Thời trang) cần nhận diện sớm SKU có rủi ro bán chậm để rà soát tồn kho; và (ii) đội ngũ vận hành dịch vụ nội bộ trên phân hệ quản trị nội bộ Odoo gồm ba vai trò tách biệt nhằm bảo đảm kiểm soát kép (Hình 4.21).
 
-**Bảng 4.1. Phân vai các bên liên quan và quyền hạn chính trong quy trình vận hành**
-
-  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Tác nhân**                             **Hệ thống tương tác**                     **Vai trò nghiệp vụ**                                                                                        **Giới hạn quyền hạn**
-  ---------------------------------------- ------------------------------------------ ------------------------------------------------------------------------------------------------------------ ---------------------------------------------------------------------------------
-  Nhà bán hàng (Seller)                    Frontend SupplyForge AI / Odoo của khách   Cung cấp dữ liệu (CSV hoặc cấp quyền chỉ đọc ERP), rà soát cảnh báo và ra quyết định xả hàng / ngừng nhập.   Không truy cập back-office; tự chịu trách nhiệm phê duyệt hành động kinh doanh.
-
-  Nhân viên kinh doanh (Sales)             Odoo back-office (CRM)                     Tiếp nhận yêu cầu kết nối ERP, kiểm tra chất lượng dữ liệu đầu vào (Audit), cập nhật thông tin cơ hội.       Không được duyệt sang giai đoạn Đã duyệt (chặn bởi Quy tắc 17 và 19).
-
-  Trưởng nhóm kinh doanh (Sales Manager)   Odoo back-office (CRM)                     Phê duyệt cấp quyền kết nối ERP sau khi kiểm tra đủ điều kiện.                                               Không được tự duyệt cơ hội do chính mình kiểm tra (Quy tắc 17).
-
-  Bộ phận vận hành (Ops)                   Odoo back-office & hạ tầng kết nối         Thực hiện cấp quyền kỹ thuật, kích hoạt hợp đồng thuê bao và theo dõi cảnh báo quá hạn.                      Thao tác theo tác vụ sinh tự động; không được xóa nhật ký rủi ro.
-  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+\[CHÈN HÌNH 4.21 — Sơ đồ phân vai các bên liên quan và ranh giới quyền hạn | Nội dung cần vẽ: Bốn tác nhân (Nhà bán hàng tương tác giao diện SupplyForge AI / Odoo khách chỉ đọc; Nhân viên kinh doanh, Trưởng nhóm kinh doanh và Bộ phận vận hành tương tác phân hệ quản trị khách hàng của Odoo), kèm mũi tên luồng nghiệp vụ và nhãn giới hạn quyền (Nhà bán hàng không vào hệ thống quản trị nội bộ; nhân viên kinh doanh không duyệt sang Đã duyệt do Quy tắc 17 & 19; Trưởng nhóm không tự duyệt cơ hội tự kiểm tra do Quy tắc 17; bộ phận vận hành thao tác theo tác vụ tự động và không được xóa nhật ký rủi ro). | Chú thích: Hình 4.21. Phân vai các bên liên quan và giới hạn quyền hạn chính trong quy trình vận hành.\]
 
 ## 4.1.3. Tổ chức yêu cầu theo BABOK và nguyên tắc kiểm chứng ba lớp
 
-Tài liệu đặc tả yêu cầu nghiệp vụ (SF-EP-001) được tổ chức theo mạch chuẩn hóa của BABOK: mục tiêu → phạm vi → tác nhân → yêu cầu chức năng (FR) → yêu cầu phi chức năng (NFR) → kịch bản chấp nhận (UAT) → ma trận truy vết. Để khắc phục tình trạng cấu hình lưu được trên giao diện nhưng sai hành vi thực tế, mọi hạng mục cấu hình và tích hợp ERP phải vượt qua ba lớp kiểm chứng tuần tự (Bảng 4.3) trước khi ghi nhận hoàn thành.
+Tài liệu đặc tả yêu cầu nghiệp vụ (SF-EP-001) được tổ chức theo mạch chuẩn hóa của BABOK: mục tiêu → phạm vi → tác nhân → yêu cầu chức năng (FR) → yêu cầu phi chức năng (NFR) → kịch bản chấp nhận (UAT) → ma trận truy vết. Để khắc phục tình trạng cấu hình lưu được trên giao diện nhưng sai hành vi thực tế, mọi hạng mục cấu hình và tích hợp ERP phải vượt qua ba lớp kiểm chứng tuần tự (Bảng 4.2) trước khi ghi nhận hoàn thành.
 
 **Bảng 4.2. Nguyên tắc kiểm chứng ba lớp (L1/L2/L3) cho phân hệ ERP**
 
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Lớp**           **Câu hỏi kiểm chứng**                            **Phương thức xác minh**                                                **Xử lý khi không đạt**
   ----------------- ------------------------------------------------- ----------------------------------------------------------------------- --------------------------------------
-  L1 · Tồn tại      Cấu hình có thực sự lưu bền vững trong DB?        Lưu không báo lỗi đỏ; tải lại trang và truy vấn SQL kiểm tra giá trị.   Ghi THẤT BẠI (không ghi \'đã thử\').
+  L1 · Tồn tại      Cấu hình có lưu bền vững trong cơ sở dữ liệu?      Lưu không báo lỗi; tải lại trang và truy vấn cơ sở dữ liệu để đối chiếu.   Ghi THẤT BẠI (không ghi \'đã thử\').
 
-  L2 · Hành vi      Hệ thống có thực thi đúng logic nghiệp vụ?        Chạy kịch bản kiểm thử hành vi và phép kiểm phá thử (negative test).    Ghi CHƯA XÁC NHẬN.
+  L2 · Hành vi      Hệ thống có thực thi đúng logic nghiệp vụ?        Chạy kịch bản kiểm thử hành vi và kiểm thử phủ định.                        Ghi CHƯA XÁC NHẬN.
 
-  L3 · Bằng chứng   Người khác có đối chiếu lại độc lập được không?   Lưu ảnh chụp màn hình có chú thích (EV-xx) và nhật ký chạy script.      Không tính vào kết quả bàn giao.
+  L3 · Bằng chứng   Người khác có đối chiếu lại độc lập được không?   Lưu ảnh chụp màn hình có chú thích (EV-xx) và nhật ký chạy kiểm thử.        Không tính vào kết quả bàn giao.
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ## 4.2. Phân tích nghiệp vụ và đặc tả yêu cầu
 
 ### 4.2.1. Quy trình hiện tại (AS-IS), quy trình mục tiêu (TO-BE) và lượng hóa vấn đề
 
-Khảo sát thực tế nhóm nhà bán hàng SME cho thấy vấn đề cốt lõi không nằm ở việc thiếu dữ liệu giao dịch, mà ở ba trục đứt gãy độc lập khiến dữ liệu không dùng được để ra quyết định sớm: (1) Độ trễ cao (30--90 ngày mới tổng hợp báo cáo cuối tháng/quý); (2) Độ phân giải thô (phát hiện ở mức lô hàng thay vì từng mã SKU); và (3) Thiếu khả năng giải thích (không rõ tín hiệu liên quan, buộc chủ shop giảm giá đồng loạt theo cảm tính).
+Khảo sát thực tế nhóm nhà bán hàng SME cho thấy vấn đề cốt lõi không nằm ở việc thiếu dữ liệu giao dịch, mà ở ba trục đứt gãy độc lập khiến dữ liệu không dùng được để ra quyết định sớm: (1) Độ trễ cao (30–90 ngày mới tổng hợp báo cáo cuối tháng/quý); (2) Độ phân giải thô (phát hiện ở mức lô hàng thay vì từng mã SKU); và (3) Thiếu khả năng giải thích (không rõ tín hiệu liên quan, buộc chủ shop giảm giá đồng loạt theo cảm tính).
 
   --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **\[CẦN BỔ SUNG TRƯỚC KHI NỘP --- Số liệu khảo sát nhà bán hàng (Mục 2.2 cũ)\]\**
@@ -107,9 +95,9 @@ Quy trình hiện tại (AS-IS, Hình 4.1) gồm bảy bước tuyến tính m�
 
 *Hình 4.1. Sơ đồ luồng công việc quy trình quản lý tồn kho hiện tại (AS-IS) và bốn nhánh phụ gây lệch sổ sách.*
 
-Để minh họa tác động kinh tế của độ trễ phát hiện trong bối cảnh vận hành có dữ liệu tồn kho và giá vốn, xét một mã hàng thực tế từ tập dữ liệu Shopee Mẹ & Bé (vanhanh.products): mã GR-B06V1 (Máy xay đa năng Bear 600ml), giá niêm yết 740.000 đồng, giá vốn 385.000 đồng, tồn kho khả dụng 87 chiếc \[ST\] (vốn tồn = 33.495.000 đồng). Tại ngày kết xuất 15/12/2025, mã này đã ở trạng thái ngừng hiển thị (UNLIST) và không cập nhật trong 225 ngày (\~7,5 tháng). Áp dụng mô hình chi phí vốn 10%/năm và lưu kho 1,5%/tháng \[GD\], việc phát hiện sớm hơn 4 tháng (kẹt 2 tháng, xả nhanh thu hồi 85% giá vốn thay vì kẹt 6 tháng phải xả sỉ thu hồi 60% giá vốn) giúp giảm tổng thiệt hại ước tính từ 18.087.300 đồng xuống 6.587.350 đồng --- tiết kiệm khoảng 11.499.950 đồng (\~34,3% vốn tồn của riêng mã này). Đáng chú ý, thống kê toàn bộ 1.335 sản phẩm cho thấy chỉ 88 sản phẩm (6,59%) có giá vốn gốc (khớp với 1.247 giá trị điền bổ sung ở Mục 3.2.3), khẳng định thiếu dữ liệu giá vốn là rào cản trực tiếp khiến nhà bán hàng khó lượng hóa thiệt hại.
+Để minh họa tác động kinh tế của độ trễ phát hiện trong bối cảnh vận hành có dữ liệu tồn kho và giá vốn, xét một mã hàng thực tế từ tập dữ liệu sản phẩm Shopee Mẹ & Bé: mã GR-B06V1 (Máy xay đa năng Bear 600ml), giá niêm yết 740.000 đồng, giá vốn 385.000 đồng, tồn kho khả dụng 87 chiếc \[ST\] (vốn tồn = 33.495.000 đồng). Tại ngày kết xuất 15/12/2025, mã này đã ngừng hiển thị và không cập nhật trong 225 ngày (\~7,5 tháng). Áp dụng mô hình chi phí vốn 10%/năm và lưu kho 1,5%/tháng \[GD\], việc phát hiện sớm hơn 4 tháng (kẹt 2 tháng, xả nhanh thu hồi 85% giá vốn thay vì kẹt 6 tháng phải xả sỉ thu hồi 60% giá vốn) giúp giảm tổng thiệt hại ước tính từ 18.087.300 đồng xuống 6.587.350 đồng — tiết kiệm khoảng 11.499.950 đồng (\~34,3% vốn tồn của riêng mã này). Đáng chú ý, thống kê toàn bộ 1.335 sản phẩm cho thấy chỉ 88 sản phẩm (6,59%) có giá vốn gốc (khớp với 1.247 giá trị điền bổ sung ở Mục 3.2.3), khẳng định thiếu dữ liệu giá vốn là rào cản trực tiếp khiến nhà bán hàng khó lượng hóa thiệt hại.
 
-Quy trình mục tiêu (TO-BE, Hình 4.2) được mô hình hóa bằng chuẩn BPMN 2.0 với ba bể hệ thống độc lập (Odoo của khách --- chỉ đọc; SupplyForge AI --- chủ sở hữu dữ liệu phân tích; Odoo back-office SupplyForceAI --- quản trị CRM/thuê bao) và một bể tác nhân (Nhà bán hàng). Quy trình bổ sung bốn cổng quyết định (G1: đủ trường bắt buộc; G2: điểm rủi ro ≥ ngưỡng; G3: có lý giải khả dụng; G4: người dùng chấp nhận hành động). Đường nét đứt đỏ từ Odoo back-office sang SupplyForge AI được giữ tường minh nhằm phản ánh trung thực ranh giới tự động hóa: luồng dữ liệu phân tích đã tự động, còn luồng đẩy quyền lợi/hạn mức đã triển khai webhook outbound phía Odoo (Phase 4) và chờ đầu nhận Redis phía AI \[ĐX\].
+Quy trình mục tiêu (Hình 4.2) được mô hình hóa theo chuẩn BPMN 2.0 với ba phân vùng hệ thống độc lập (hệ thống Odoo của khách với quyền chỉ đọc; nền tảng SupplyForge AI làm chủ dữ liệu phân tích; phân hệ quản trị nội bộ Odoo quản trị quan hệ khách hàng và thuê bao) cùng một phân vùng tác nhân là nhà bán hàng. Quy trình bổ sung bốn cổng quyết định (G1: đủ trường bắt buộc; G2: điểm rủi ro đạt ngưỡng; G3: có lý giải khả dụng; G4: người dùng chấp nhận hành động). Đường nét đứt đỏ từ phân hệ quản trị nội bộ Odoo sang SupplyForge AI phản ánh trung thực ranh giới tự động hóa: luồng dữ liệu phân tích đã tự động, còn luồng đẩy quyền lợi và hạn mức đã triển khai đầu đẩy sự kiện phía Odoo (giai đoạn 4) và chờ đầu nhận trên Redis phía AI \[ĐX\].
 
 ![](media/image14.png){width="6.0in" height="4.795497594050744in"}
 
@@ -120,134 +108,151 @@ Quy trình mục tiêu (TO-BE, Hình 4.2) được mô hình hóa bằng chuẩn
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Trục đánh giá**     **Hiện trạng (AS-IS)**      **Mục tiêu (TO-BE)**                                      **Cơ chế tạo cải thiện**
   --------------------- --------------------------- --------------------------------------------------------- -------------------------------------------------------------------------
-  Độ trễ phát hiện      30--90 ngày (chờ cuối kỳ)   ≤ 1 ngày                                                  Đồng bộ tăng dần 15 phút/lần + tính toán rủi ro định kỳ.
+  Độ trễ phát hiện      30–90 ngày (chờ cuối kỳ)   ≤ 1 ngày                                                  Đồng bộ tăng dần 15 phút/lần + tính toán rủi ro định kỳ.
 
-  Độ phân giải          Mức lô hàng                 Mức từng mã SKU (4 mức) & tổng hợp cấp cửa hàng (3 mức)   Lưới ngày--SKU liên tục + phân loại 4 mức rủi ro SKU.
+  Độ phân giải          Mức lô hàng                 Mức từng mã SKU (4 mức) & tổng hợp cấp cửa hàng (3 mức)   Lưới ngày–SKU liên tục + phân loại 4 mức rủi ro SKU.
 
   Khả năng giải thích   Không có (cảm tính)         Đóng góp đặc trưng SHAP + gói bằng chứng có kiểm soát     TreeSHAP + đối chiếu quy tắc nghiệp vụ trước khi người dùng quyết định.
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-### 4.2.2 -- 4.2.3. Yêu cầu chức năng, phi chức năng và các điều chỉnh từ thực tế cấu hình
+### 4.2.2. Yêu cầu chức năng, phi chức năng và các điều chỉnh từ thực tế cấu hình
 
-Bộ đặc tả SF-EP-001 gồm chín yêu cầu chức năng cốt lõi (FR-EP-01 đến FR-EP-12, các mã khuyết 02/03/10/11 thuộc phân hệ AI ngoài phạm vi Odoo) và năm yêu cầu phi chức năng (NFR-01 đến NFR-05). Toàn bộ yêu cầu thuộc phạm vi Odoo đều đạt trạng thái hoàn thành ở tầng cấu hình và kiểm thử (Bảng 4.5).
+Bộ đặc tả SF-EP-001 gồm tám yêu cầu chức năng cốt lõi (FR-EP-01 đến FR-EP-12, trừ các mã khuyết 02/03/10/11 thuộc phân hệ AI ngoài phạm vi Odoo; Bảng 4.4 tổng hợp 7 mã đang triển khai trực tiếp trên Odoo là FR-EP-04–FR-EP-09, FR-EP-12 và hạng mục Kiểm soát kép; mã FR-EP-01 hiện chưa có dòng chi tiết trong tài liệu gốc \[CẦN BỔ SUNG\]) và năm yêu cầu phi chức năng (NFR-01 đến NFR-05). Toàn bộ yêu cầu thuộc phạm vi Odoo đều đạt trạng thái hoàn thành ở tầng cấu hình và kiểm thử (Bảng 4.4).
 
 **Bảng 4.4. Tổng hợp yêu cầu chức năng và phi chức năng cốt lõi phân hệ ERP (SF-EP-001)**
 
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Mã**            **Nội dung yêu cầu**                                              **Cơ chế đáp ứng trên hệ thống**                                                            **Trạng thái**
   ----------------- ----------------------------------------------------------------- ------------------------------------------------------------------------------------------- -----------------
-  FR-EP-04          Mọi yêu cầu vào hàng đợi có người chịu trách nhiệm                Pipeline 5 giai đoạn tiếng Việt, nhóm ERP Onboarding.                                       Đạt
+  FR-EP-04          Mọi yêu cầu vào hàng đợi có người chịu trách nhiệm                Quy trình bán hàng 5 giai đoạn tiếng Việt, nhóm ERP Onboarding.                                       Đạt
 
   FR-EP-05          Không chuyển sang Đã duyệt khi thiếu thông tin bắt buộc           Quy tắc 15 (\[B\]) chặn ở tầng dữ liệu, liệt kê đúng trường thiếu.                          Đạt
 
   FR-EP-06          Duyệt phải sinh việc cho bộ phận vận hành                         Quy tắc 12 (ERP-Q3) tạo hoạt động cấp quyền.                                                Đạt
 
-  FR-EP-07/08       Từ chối bắt buộc có lý do và thông báo khách                      Danh mục chuẩn 8 crm.lost.reason + mẫu thư ERP-YC-03.                                       Đạt
+  FR-EP-07/08       Từ chối bắt buộc có lý do và thông báo khách                      Danh mục chuẩn 8 lý do từ chối và mẫu thư ERP-YC-03.                                    Đạt
 
-  FR-EP-09/12       Ghi nhận người/thời điểm cấp quyền; thu hồi không xóa dữ liệu     Trường x_audit_by, x_erp_entitlement_granted_at; cấm xóa sf.risk.snapshot; mẫu ERP-YC-05.   Đạt
+  FR-EP-09/12       Ghi nhận người/thời điểm cấp quyền; thu hồi không xóa dữ liệu     Lưu người kiểm tra và thời điểm cấp quyền; cấm xóa lịch sử rủi ro; mẫu ERP-YC-05.       Đạt
 
-  Kiểm soát kép     Người kiểm tra ≠ người duyệt; chỉ trưởng nhóm duyệt               Ba quy tắc độc lập 15 → 17 → 19; gỡ Admin khỏi group_sale_manager.                          Đạt
+  Kiểm soát kép     Người kiểm tra khác người duyệt; chỉ trưởng nhóm duyệt            Ba quy tắc độc lập 15 → 17 → 19; gỡ quyền duyệt khỏi tài khoản quản trị hệ thống.       Đạt
 
-  NFR-01/02         Thời gian làm quen ≤ 15 phút; truy vết mọi thay đổi               Kanban 5 cột tiếng Việt; lưu chatter, x_audit_by và sf.transaction.log.                     Đạt
+  NFR-01/02         Thời gian làm quen ≤ 15 phút; truy vết mọi thay đổi               Bảng cột 5 giai đoạn tiếng Việt; lưu lịch sử trao đổi và nhật ký giao dịch bất biến.    Đạt
 
-  NFR-03/04/05      Kiểm soát mọi đường vào; tái lập được; cấu hình ít phụ thuộc mã   Chặn tầng dữ liệu (ORM); bản sao lưu pg_dump + verify_final.sql v7.                         Đạt
+  NFR-03/04/05      Kiểm soát mọi đường vào; tái lập được; cấu hình ít phụ thuộc mã   Chặn ở tầng dữ liệu; bản sao lưu cơ sở dữ liệu và bộ kịch bản kiểm chứng tự động v7.    Đạt
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-Quá trình triển khai thực tế phát hiện và khắc phục ba sai lệch ngay từ bản đặc tả ban đầu: (1) đặc tả dự kiến tạo 7 giai đoạn gồm \'Won\' và \'Lost\' --- sai với cơ chế quản lý thắng/thua của Odoo (cờ is_won và lưu trữ active=False), khiến báo cáo chuyển đổi bằng 0; (2) dự kiến tạo trường tự định nghĩa x_erp_reject_reason trong khi Odoo đã có danh mục chuẩn crm.lost.reason hỗ trợ báo cáo nhóm sẵn; và (3) dự kiến ẩn nút giao diện để kiểm soát quyền, nhưng thực tế ẩn nút không chặn được kéo thả Kanban, gọi API trực tiếp hay sửa hàng loạt nên đã chuyển sang chặn ở tầng dữ liệu.
+Quá trình triển khai thực tế đã phát hiện và điều chỉnh ba sai lệch so với bản đặc tả ban đầu: (1) đặc tả dự kiến tạo 7 giai đoạn gồm cả trạng thái thắng và thua riêng biệt, nhưng điều này trái với cơ chế mặc định của Odoo (dùng cờ đánh dấu thành công và chế độ lưu trữ hồ sơ), khiến báo cáo chuyển đổi trả về 0; (2) đặc tả dự kiến bổ sung trường lý do từ chối tự định nghĩa, trong khi Odoo đã có sẵn danh mục lý do từ chối chuẩn hỗ trợ thống kê theo nhóm; và (3) đặc tả dự kiến ẩn nút trên giao diện để kiểm soát quyền, nhưng thao tác ẩn nút không ngăn được việc kéo thả trên bảng tiến độ, gọi giao diện lập trình trực tiếp hay chỉnh sửa hàng loạt, nên giải pháp đã được chuyển sang chặn ở tầng dữ liệu.
 
-### 4.2.4. Ma trận truy vết yêu cầu -- thành phần -- kiểm thử
+### 4.2.3. Ma trận truy vết yêu cầu – thành phần – kiểm thử
 
-**Bảng 4.5. Ma trận truy vết yêu cầu nghiệp vụ sang thành phần Odoo và kịch bản kiểm thử**
+**Bảng 4.5. Điều kiện đánh giá của 55 phép kiểm tự động**
 
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Nhóm yêu cầu**                                  **Thành phần hiện thực (Odoo 18)**                                 **Phép kiểm tự động (v7)**        **Kịch bản UAT**
-  ------------------------------------------------- ------------------------------------------------------------------ --------------------------------- --------------------------
-  Pipeline & Lý do mất (FR-EP-04, 07)               crm.stage (5 cột, team_id=4), crm.lost.reason (8 lý do)            C1--C3, C15                       UAT-01, UAT-05
+| Mã | Tầng | Điều kiện đạt |
+|---|:---:|---|
+| D1 | A | Mỗi bản ghi rủi ro có mã sự kiện khác rỗng sau khi bỏ khoảng trắng ở hai đầu. |
+| D2 | A | Không có mã sự kiện nào xuất hiện nhiều lần. |
+| D3 | F | Lịch sử rủi ro có đúng 40 bản ghi. |
+| D4 | F | Mã định danh lớn nhất của bản ghi rủi ro bằng 120. |
+| D5 | F | Có đúng 3 bản ghi mang tiền tố sự kiện dành cho dữ liệu minh họa. |
+| D6 | F | Có đúng 8 bản ghi mang tiền tố sự kiện dành cho dữ liệu kế thừa. |
+| D7 | A | Với các cơ hội 11, 12 và 13, tỷ lệ và số SKU ở mức nghiêm trọng cùng nguy cơ rời bỏ phải khớp với bản ghi rủi ro mới nhất của từng đối tác. |
+| D8 | A | Cả hai cơ hội 11 và 13 đều có thời điểm ghi nhận rủi ro gần nhất và ngày tương tác gần nhất. |
+| D9 | A | Cơ hội 11 ở giai đoạn Kiểm tra và đã ghi nhận người kiểm tra. |
+| D10 | A | Cơ hội 13 ở giai đoạn Chờ duyệt. |
+| D11 | A | Cơ hội 12 đã được lưu trữ. |
+| C1 | A | Nhóm bán hàng số 4 có đúng 5 giai đoạn. |
+| C2 | A | Đúng một giai đoạn của nhóm số 4 được đánh dấu thành công. |
+| C3 | A | Mỗi giai đoạn của nhóm số 4 đều có giá trị xác định cho trạng thái thành công và trạng thái thu gọn. |
+| C4 | A | Có đúng 9 quy tắc tự động hóa và cả 9 đều hoạt động. |
+| C5 | A | Đúng 4 quy tắc được kích hoạt khi thiết lập giai đoạn. |
+| C6 | A | Không có điều kiện lọc nào so sánh bằng với một mã giai đoạn cố định dạng số. |
+| C7 | A | Có đúng 6 mẫu thư dành cho cơ hội bán hàng. |
+| C8 | A | Có đúng 6 mẫu thư cơ hội với tiêu đề tiếng Việt khác rỗng sau khi bỏ khoảng trắng ở hai đầu. |
+| C9 | A | Có đúng 6 mẫu thư cơ hội với nội dung tiếng Việt dài hơn 400 ký tự. |
+| C10 | A | Có đúng 4 sản phẩm mang mã bắt đầu bằng SF-. |
+| C11 | A | Có đúng 4 sản phẩm SF dùng đơn vị tháng với hệ số quy đổi tương ứng 30 ngày sau khi làm tròn đến hai chữ số thập phân. |
+| C11b | A | Không có đơn vị tháng nào được chọn làm đơn vị tham chiếu. |
+| C12 | A | Bảng giá số 1 có đúng một dòng áp dụng mức giảm 10% cho sản phẩm SF-ADV. |
+| C13 | A | Có đúng 3 mẫu hợp đồng, trong đó đúng một mẫu gia hạn hằng năm. |
+| C14 | A | Có đúng một dòng hợp đồng thuộc mẫu theo năm đã tắt chức năng tự động tính giá. |
+| C15 | A | Có đúng 8 lý do mất cơ hội. |
+| S1 | A | Chế độ bỏ qua xác minh chữ ký phải được tắt. |
+| S2 | A | Khóa bí mật dùng để xác thực HMAC đã được cấu hình và khác rỗng. |
+| S3 | A | Có ít nhất một quy định phân quyền đối với lịch sử rủi ro và không quy định nào cho phép xóa. |
+| S4 | A | Mô hình cơ hội có đúng 15 trường dữ liệu tùy chỉnh. |
+| S5 | A | Không trường tùy chỉnh nào của cơ hội bị đặt ở chế độ chỉ đọc tại tầng mô hình. |
+| D12 | A | Với cơ hội đang hoạt động của các đối tác 47, 48 và 49, ba chỉ số ở D7 và 20 ký tự đầu của mô tả khó khăn phải khớp bản ghi mới nhất. Thời điểm ghi nhận rủi ro phải có giá trị. |
+| D13 | A | Mọi cơ hội đang hoạt động đã có thời điểm ghi nhận rủi ro đều có số SKU ở mức nghiêm trọng. |
+| D14 | A | Khi số SKU ở mức nghiêm trọng bằng 0, tỷ lệ tương ứng phải có giá trị. Phép kiểm chỉ phát hiện giá trị bị thiếu. |
+| A1 | A | Mỗi cơ hội có tối đa một cảnh báo dọn kho đang mở trong từng nhóm phân theo tiền tố tiêu đề. |
+| A2 | A | Hạn xử lý từng cảnh báo dọn kho cách ngày tạo 3 hoặc 7 ngày. |
+| A3 | A | Trong 7 ngày gần nhất, mỗi cơ hội có tối đa một cảnh báo dọn kho được tạo. |
+| A4 | A | Mỗi cảnh báo dọn kho đều có người phụ trách. |
+| A0 | A | Mã tham chiếu ngoài của tác vụ dọn kho xác định đúng một loại tác vụ đang hoạt động có tên bắt đầu bằng SupplyForge. |
+| A5 | B | Đã phát sinh ít nhất một cảnh báo dọn kho. |
+| A6 | A | Ghi chú của mỗi cảnh báo mức cao có ít nhất hai mục trong danh sách hành động. |
+| T1 | A | Bảng nhật ký giao dịch tồn tại và có đủ 11 cột bắt buộc. |
+| T2 | A | Có quy định phân quyền nhật ký. Mọi quy định đều cho phép đọc và tạo, đồng thời cấm sửa và xóa. |
+| T3 | A | Mỗi giao dịch có mã yêu cầu khác rỗng, chiều truyền, điểm tiếp nhận, số thứ tự lần gửi, mã trạng thái, thời lượng và mã băm gồm 64 ký tự thập lục phân viết thường. |
+| T4 | A | Giao dịch có mã trạng thái từ 400 trở lên phải có mã băm và mã lỗi. |
+| T5 | A | Có chỉ mục chống trùng mã khách hàng trên dữ liệu đối tác và không có mã khác rỗng nào bị trùng. |
+| T6 | B | Nhật ký ghi nhận ít nhất hai điểm tiếp nhận khác nhau theo chiều từ SupplyForge AI đến Odoo. |
+| T7 | B | Nhật ký có ít nhất một giao dịch mang mã trạng thái từ 400 trở lên. |
+| Q1 | A | Có 4 bản ghi hạn mức đang hoạt động khớp các cặp gói và số lượt BASIC (40), ADV (200), ENT (1.500), ADD50K (100). Tổng hạn mức là 1.840 lượt. |
+| Q2 | A | Mã tham chiếu của ERP-YC-06 xác định đúng một mẫu thư cơ hội có tiêu đề tiếng Việt khác rỗng và nội dung tiếng Việt dài hơn 400 ký tự. |
+| Q3 | A | Mỗi lần Odoo gửi dữ liệu sang SupplyForge AI phải có điểm tiếp nhận, thời lượng, số thứ tự lần gửi từ 1 trở lên và mã băm gồm 64 ký tự thập lục phân viết thường. |
+| Q4 | A | Odoo chỉ gửi dữ liệu đến hai giao diện đã quy định để cấp quyền sử dụng hoặc cộng hạn mức. |
+| Q5 | B | Nhật ký ghi nhận ít nhất hai điểm tiếp nhận khác nhau theo chiều từ Odoo đến SupplyForge AI. |
+| Q6 | B | Có ít nhất một giao dịch từ Odoo đến SupplyForge AI được gửi lại, với số thứ tự lần gửi từ 2 trở lên. |
 
-  Kiểm soát kép & Dữ liệu bắt buộc (FR-EP-05, 09)   base.automation (15, 16, 17, 19), 15 trường x\_\*, View readonly   C4--C6, S4--S5                    UAT-02..04, UAT-08..09
+*Phạm vi kiểm tra.* Tầng A gồm 46 phép kiểm áp dụng cho cả hai cơ sở dữ liệu. Tầng B gồm 5 phép kiểm cần dữ liệu phát sinh trong môi trường kiểm thử. Tầng F gồm 4 phép kiểm đặc trưng cho cơ sở dữ liệu nộp bài SupplyForceAI. Bảng trình bày các điều kiện thực thi của bộ kiểm chứng phiên bản 7. Riêng C7 kiểm tra 6 mẫu thư dù chú thích cũ ghi 5.
 
-  Truyền thông & Nhắc việc (FR-EP-06, 08, 12)       mail.template (ERP-YC-01..06), base.automation (10..14)            C7--C9                            UAT-05, UAT-07 (Mailpit)
+*Lưu ý phân biệt ký hiệu.* C1 và C2 là phép kiểm tự động về các giai đoạn bán hàng, còn `[C1]` và `[C2]` là quy tắc kiểm soát nghiệp vụ. Q1–Q6 kiểm tra hạn mức, mẫu thư và việc gửi dữ liệu từ Odoo đến SupplyForge AI. ERP-Q1–ERP-Q5 là năm quy tắc nhắc việc theo thời gian.
 
-  Thuê bao & Hạn mức (Phase 4)                      product.template (4 SP), OCA contract (3 mẫu), sf.plan.quota       C10--C14, Q1--Q6                  UAT-06, 18 ca L2 Phase 4
-
-  Tích hợp AI & Nhật ký bất biến (Phase 1--3)       sf.risk.snapshot, mail.activity dọn kho, sf.transaction.log        D1--D14, S1--S3, A0--A6, T1--T7   48 ca L2 Phase 1--3
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+\[CHÈN HÌNH 4.22 — Sơ đồ ma trận truy vết yêu cầu sang thành phần Odoo và kịch bản kiểm thử | Nội dung cần vẽ: Sơ đồ ma trận/luồng nối 4 cột (Nhóm yêu cầu → Thành phần Odoo 18 → Mã phép kiểm tự động v7 → Kịch bản UAT/L2) cho 5 nhóm: (1) Quy trình bán hàng & Lý do mất (FR-EP-04, 07) → 5 giai đoạn, 8 lý do → C1–C3, C15 → UAT-01, UAT-05; (2) Kiểm soát kép & Dữ liệu bắt buộc (FR-EP-05, 09) → Quy tắc 15/16/17/19, 15 trường tùy chỉnh chỉ đọc trên giao diện → C4–C6, S4–S5 → UAT-02–UAT-04, UAT-08–UAT-09; (3) Truyền thông & Nhắc việc (FR-EP-06, 08, 12) → ERP-YC-01–ERP-YC-06, ERP-Q1–ERP-Q5 → C7–C9 → UAT-05, UAT-07 (Mailpit); (4) Thuê bao & Hạn mức (giai đoạn 4) → 4 sản phẩm SF, 3 mẫu hợp đồng OCA, bảng định mức → C10–C14 (gồm C11b), Q1–Q6 → UAT-06, 18 ca L2 giai đoạn 4; (5) Tích hợp AI & Nhật ký bất biến (giai đoạn 1–3) → Lịch sử rủi ro, tác vụ dọn kho, nhật ký bất biến → D1–D14, S1–S3, A0–A6, T1–T7 → 48 ca L2 giai đoạn 1–3. | Chú thích: Hình 4.22. Ma trận truy vết yêu cầu nghiệp vụ sang thành phần Odoo 18 và kịch bản kiểm thử.\]
 
 ## 4.3.1.1. Sơ đồ bối cảnh, tác nhân và ranh giới ba hệ thống
 
-Kiến trúc tích hợp phân định rạch ròi ba hệ thống theo ranh giới trách nhiệm và vòng đời dữ liệu, không gộp chung back-office với nền tảng phân tích:
+Kiến trúc tích hợp phân định rạch ròi ba hệ thống theo trách nhiệm và vòng đời dữ liệu, không gộp chung bộ phận quản trị nội bộ với nền tảng phân tích:
 
-- **Hệ thống nguồn (Odoo của khách):** Odoo/Sapo/KiotViet của nhà bán hàng, đóng vai trò nguồn dữ liệu SKU, tồn kho và đơn bán; nền tảng phân tích chỉ được cấp quyền đọc (read-only) theo cơ chế đồng bộ tăng dần (incremental sync) chu kỳ 15 phút/lần lọc theo write_date \> last_sync_at kết hợp phân trang theo id để giữ tải truy vấn thấp.
+- **Hệ thống nguồn (Odoo của khách):** Hệ thống quản lý bán hàng và kho của nhà bán hàng (Odoo, Sapo hoặc KiotViet), cung cấp dữ liệu SKU, tồn kho và đơn bán. Nền tảng phân tích chỉ được cấp quyền chỉ đọc theo cơ chế đồng bộ tăng dần 15 phút/lần, chỉ truy vấn các bản ghi mới cập nhật và phân trang theo thứ tự để giữ tải thấp.
 
-- **Nền tảng phân tích (SupplyForge AI):** Xây dựng trên Django 4.2, DRF, MySQL 8, Celery/Redis, Frontend (Angular) và Nginx; là chủ sở hữu dữ liệu phân tích, tính toán đặc trưng, dự báo rủi ro 4 mức cấp SKU và sinh gói bằng chứng SHAP.
+- **Nền tảng phân tích (SupplyForge AI):** Xây dựng trên Django 4.2, DRF, MySQL 8, Celery/Redis, Angular và Nginx; đảm nhận lưu trữ dữ liệu phân tích, tính toán đặc trưng, dự báo rủi ro bốn mức ở cấp SKU và sinh gói bằng chứng giải thích SHAP.
 
-- **Hệ thống quản trị nội bộ (Odoo back-office):** Triển khai trên Odoo 18 Community và PostgreSQL (cơ sở dữ liệu SupplyForceAI); quản trị CRM, quy trình duyệt cấp quyền, hợp đồng thuê bao định kỳ và nhật ký giao dịch. Mỗi thực thể khách hàng mang định danh kép (workspace_id do MySQL sinh và odoo_tenant_ref dạng SF-T-000142 phía Odoo); mọi yêu cầu lệch hai khóa bị từ chối với mã 409 IDENTITY_MISMATCH thay vì tự suy đoán.
+- **Hệ thống quản trị nội bộ (phân hệ quản trị nội bộ Odoo):** Triển khai trên Odoo 18 Community và PostgreSQL (cơ sở dữ liệu SupplyForceAI); quản trị quan hệ khách hàng, quy trình duyệt cấp quyền, hợp đồng thuê bao định kỳ và nhật ký giao dịch. Mỗi khách hàng mang cặp định danh kép gồm mã không gian làm việc phía nền tảng phân tích và mã khách hàng phía Odoo; mọi yêu cầu lệch hai khóa đều bị từ chối bằng mã lỗi HTTP 409 (không khớp định danh) thay vì tự suy đoán.
 
-Hệ thống duy trì hai luồng dữ liệu song song (nhập tệp CSV/Excel phục vụ nghiên cứu/SME chưa có ERP và luồng đồng bộ ERP phục vụ vận hành), nối nhau qua mã SKU nhưng không trộn lẫn nguồn bản ghi nhằm bảo toàn đồng thời tính tái lập và khả năng truy vết. Phía Odoo đã hoàn thiện đầy đủ API tiếp nhận và webhook outbound (kiểm chứng qua máy chủ giả lập), trong khi đầu nhận quyền lợi và bộ đếm Redis phía nền tảng AI hiện ở trạng thái thiết kế \[ĐX\].
+Hệ thống duy trì hai luồng dữ liệu song song — nạp tệp bảng tính phục vụ nghiên cứu hoặc nhà bán hàng chưa có ERP, và đồng bộ trực tiếp từ ERP phục vụ vận hành — nối nhau qua mã SKU nhưng tách biệt nguồn bản ghi nhằm bảo toàn tính tái lập và khả năng truy vết. Phía Odoo đã hoàn thiện giao diện tiếp nhận và luồng đẩy sự kiện ra ngoài (kiểm chứng qua máy chủ giả lập), trong khi đầu nhận quyền lợi và bộ đếm giới hạn tần suất trên Redis phía nền tảng AI hiện ở trạng thái thiết kế \[ĐX\].
 
 ## 4.5.1. Đặc tả ánh xạ dữ liệu đa nguồn (SF-DM-001)
 
-Để xử lý dữ liệu nguồn không đồng nhất từ nhà bán hàng SME, bộ tài liệu đặc tả ánh xạ dữ liệu SF-DM-001 (16 bảng, đối chiếu trực tiếp với column_mapper.py, schema_validator.py và error_matrix.py) bàn giao bốn thành phần: tài liệu đặc tả ánh xạ (SF-DM-001_Data_Mapping.docx), biểu mẫu nhập liệu Excel 5 trang (SF-DM-001_Template_Import.xlsx), năm tệp CSV mẫu đại diện năm kịch bản nguồn thực tế (K1--K5), và lược đồ JSON chuẩn (canonical_dataset_row.schema.json).
+Để chuẩn hóa dữ liệu nguồn không đồng nhất từ nhà bán hàng SME, bộ tài liệu đặc tả ánh xạ SF-DM-001 (16 bảng, đối chiếu trực tiếp với mã nguồn bộ ánh xạ, bộ kiểm tra lược đồ và bảng mã lỗi phía AI) bàn giao bốn thành phần: tài liệu đặc tả ánh xạ, biểu mẫu nhập liệu Excel 5 trang, năm tệp dữ liệu mẫu đại diện năm kịch bản nguồn thực tế (K1–K5) và tệp lược đồ chuẩn định dạng JSON.
 
-**Bảng 4.6. Lược đồ chuẩn (12 trường) và năm kịch bản nguồn dữ liệu thực tế (SF-DM-001)**
+\[CHÈN HÌNH 4.23 — Sơ đồ ánh xạ dữ liệu đa nguồn về lược đồ chuẩn (SF-DM-001) | Nội dung cần vẽ: Cột trái gồm 5 kịch bản nguồn thực tế (K1 Shopee Product Performance — thiếu giá vốn/tồn kho; K2 Shopee Order Export — tổng hợp về ngày & xử lý đơn hoàn; K3 Google Sheet tự làm — cột tiếng Việt viết tắt, dấu phân cách 1.234, ngày DD/MM/YYYY; K4 Xuất từ kế toán/Odoo — ghép tồn kho & bút toán điều chỉnh; K5 Tệp định dạng lạ — tiêu đề nhiều dòng, ô gộp, ghi nhận hỗ trợ thủ công) trỏ mũi tên qua bước chuẩn hóa vào lược đồ chuẩn 12 trường bên phải (3 bắt buộc: mã SKU, ngày, số lượng; 9 tùy chọn: tên sản phẩm, giá bán, giá vốn, tồn kho, danh mục, thương hiệu, mã đơn, khuyến mãi, chiết khấu — thiếu trường bắt buộc sẽ từ chối toàn tệp, thiếu giá vốn hoặc tồn kho sẽ phát cảnh báo tường minh). | Chú thích: Hình 4.23. Sơ đồ ánh xạ năm kịch bản nguồn dữ liệu thực tế về lược đồ chuẩn 12 trường (SF-DM-001).\]
 
-  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Hạng mục**                       **Nội dung chi tiết & Quy tắc kiểm soát**
-  ---------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  Lược đồ chuẩn (12 trường)          3 trường bắt buộc: sku, date, quantity (thiếu từ chối toàn tệp với ERR_SCHEMA_MISSING).\
-                                     9 trường tùy chọn: product_name, price, cost, inventory, category, brand, order_id, promotion, discount (thiếu vẫn cho nạp nhưng phát cảnh báo tường minh như WARN_NO_COST, WARN_NO_STOCK).
-
-  K1 · Shopee Product Performance    Có SKU, Units Sold, GMV, Date; thiếu giá vốn và tồn kho → vốn tồn chỉ ở mức ước lượng.
-
-  K2 · Shopee Order Export           Dữ liệu mức đơn hàng, cần tổng hợp về mức ngày và xử lý đơn hoàn/hủy (is_return).
-
-  K3 · Google Sheet tự làm           Tên cột tiếng Việt viết tắt (SL bán, Vốn, Tồn), dấu phân cách nghìn kiểu Việt Nam (1.234), ngày DD/MM/YYYY.
-
-  K4 · Xuất từ kế toán / Odoo        Tên trường tiếng Anh kiểu ERP (Default Code, Quantity Done), ghép tồn kho và bút toán điều chỉnh.
-
-  K5 · Tệp định dạng lạ              Tiêu đề nhiều dòng, ô gộp, nhiều bảng trong một sheet → xác nhận thủ công, ghi nhận mẫu lỗi vào trường x_weird_spreadsheet trên crm.lead để nhân viên kinh doanh hỗ trợ.
-  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Trong quá trình đối chiếu chéo với mã nguồn phân hệ nhập liệu phía AI, nhóm ghi nhận ba điểm cần đồng bộ trước khi triển khai thực địa (G1--G3): (G1) danh sách alias của cột quantity đang chứa nhầm các từ khóa tồn kho (stock, tồn, tồn kho), tiềm ẩn rủi ro nhầm tồn kho thành doanh số; (G2) ba trường promotion, discount, inventory có ở validator nhưng thiếu ở CANONICAL_SCHEMA của mapper; và (G3) tồn tại hai nguồn định nghĩa lược đồ song song dễ gây trôi dạt cấu trúc (schema drift). Ngoài ra, quy tắc xử lý số lượng âm ở đơn hoàn/hủy (SF-DM-001 giữ dấu âm ở K2/K4, trong khi validate_strict_qty hiện chỉ nhận số nguyên dương ở Mục 4.4.1.4) được ghi nhận là đầu việc thống nhất hợp đồng dữ liệu giữa hai phân hệ.
+Khi đối chiếu chéo với mã nguồn phân hệ nhập liệu phía AI, nhóm ghi nhận ba điểm cần đồng bộ trước khi triển khai thực địa (G1–G3): (G1) danh sách từ khóa đồng nghĩa của cột số lượng bán đang lẫn các từ khóa về tồn kho, tiềm ẩn nguy cơ hiểu nhầm tồn kho thành doanh số; (G2) ba trường khuyến mãi, chiết khấu và tồn kho có trong bộ kiểm tra nhưng còn thiếu trong định nghĩa lược đồ chuẩn của bộ ánh xạ; và (G3) tồn tại song song hai nguồn định nghĩa lược đồ dễ gây sai lệch cấu trúc khi cập nhật. Bên cạnh đó, cách xử lý số lượng âm đối với đơn hoàn/hủy đang khác biệt giữa đặc tả SF-DM-001 (giữ dấu âm ở K2/K4) và hàm kiểm tra hiện hành ở Mục 4.4.1.4 (chỉ chấp nhận số nguyên dương), cần được thống nhất thành một hợp đồng dữ liệu chung giữa hai phân hệ.
 
 ## 4.5.2.2. Hợp đồng giao tiếp tích hợp AI ↔ Odoo
 
-**Bảng 4.7. Tóm tắt các giao diện API và Webhook tích hợp giữa SupplyForge AI và Odoo ERP**
+\[CHÈN HÌNH 4.24 — Sơ đồ hợp đồng giao tiếp API và Webhook hai chiều AI ↔ Odoo | Nội dung cần vẽ: Hai làn hệ thống (SupplyForge AI ↔ phân hệ quản trị nội bộ Odoo) với 4 luồng giao tiếp có đánh nhãn trạng thái: (1) AI → Odoo nhận bản ghi rủi ro định kỳ (ký xác thực HMAC-SHA256, mã sự kiện chống trùng trả 200 kèm đánh dấu trùng, cập nhật 5 chỉ số & tạo tác vụ dọn kho — đã kiểm chứng giai đoạn 1–3); (2) AI → Odoo đồng bộ đối tác 3 lớp khóa (mã khách hàng → email → số điện thoại, ràng buộc duy nhất một phần, tranh chấp trả 409 — đã kiểm chứng giai đoạn 3); (3) Odoo → AI đẩy gói thuê bao và hạn sử dụng sau xác nhận giao dịch, thử lại trễ tăng dần 2s/4s & ghi nhật ký (kiểm chứng máy chủ giả lập; đầu nhận AI \[ĐX\]); (4) Odoo → AI cộng +100 lượt chạy khi xác nhận đơn phụ phí sau giao dịch (kiểm chứng máy chủ giả lập; đầu nhận AI \[ĐX\]). | Chú thích: Hình 4.24. Hợp đồng giao tiếp API và Webhook hai chiều giữa SupplyForge AI và phân hệ quản trị nội bộ Odoo.\]
 
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Chiều & Đường dẫn**        **Mục đích**                                                                              **Cơ chế bảo mật & Chống trùng**                                                                                                **Trạng thái**
-  ---------------------------- ----------------------------------------------------------------------------------------- ------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------
-  AI → Odoo\                   Đẩy bản ghi rủi ro định kỳ, cập nhật 5 chỉ số lên crm.lead và kích hoạt tác vụ dọn kho.   HMAC-SHA256 trên raw bytes (header X-Signature, so sánh hằng thời gian); X-Event-Id bắt buộc (trùng trả 200 duplicate: true).   Đã triển khai & kiểm chứng (Phase 1--3)
-  POST /sf/api/risk-snapshot                                                                                                                                                                                                                             
+Hệ thống chuẩn hóa sáu nhóm mã phản hồi lỗi: 400 (thiếu mã định danh sự kiện, sai định dạng dữ liệu hoặc giá trị không hợp lệ), 401 (chữ ký xác thực không hợp lệ), 404 (không tìm thấy đối tác), 409 (không khớp định danh hoặc xung đột mã khách hàng), 422 (số liệu tổng hợp mâu thuẫn, ví dụ số SKU rủi ro rất cao vượt tổng số SKU) và 500 (thiếu cấu hình khóa bí mật). Khi nhận lại một sự kiện trùng mã, hệ thống trả mã HTTP 200 kèm cờ đánh dấu bản ghi trùng theo nguyên tắc xử lý lũy đẳng, giúp bên gửi không nhầm thao tác thử lại do rớt mạng thành lỗi nghiệp vụ.
 
-  AI → Odoo\                   Đồng bộ đối tác không trùng lặp theo 3 lớp khóa (odoo_tenant_ref → email → SĐT).          HMAC-SHA256 + partial unique index trên sf_tenant_ref; tranh chấp đồng thời trả 409.                                            Đã triển khai & kiểm chứng (Phase 3)
-  POST /sf/api/partner-sync                                                                                                                                                                                                                              
+## 4.6. Thiết kế giao diện người dùng
 
-  Odoo → AI\                   Đẩy gói thuê bao và hạn sử dụng khi hợp đồng kích hoạt, đổi gói hoặc hủy.                 HMAC-SHA256; đẩy sau commit qua cr.postcommit.add(); retry backoff 2s/4s; ghi sf.transaction.log.                               Đã triển khai phía Odoo (mock server); AI \[ĐX\]
-  PUT /sf/api/entitlement                                                                                                                                                                                                                                
+Lớp giao diện người dùng của SupplyForge AI được xây dựng theo mô hình ứng dụng web một trang, hướng tới người phụ trách vận hành và quản lý danh mục không chuyên sâu về học máy. Luồng tương tác được tổ chức mạch lạc từ nạp dữ liệu, kiểm tra cấu trúc và chất lượng, theo dõi tổng quan rủi ro danh mục, rà soát hàng đợi SKU ưu tiên cho đến xem giải thích chi tiết và cân nhắc phương án xử lý.
 
-  Odoo → AI\                   Cộng thêm khối lượt chạy AI (+100 lượt) khi xác nhận đơn hàng SF-ADD-50K.                 HMAC-SHA256; hook sale.order.action_confirm(); đẩy sau commit kèm ghi nhật ký.                                                  Đã triển khai phía Odoo (mock server); AI \[ĐX\]
-  POST /sf/api/quota-credit                                                                                                                                                                                                                              
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Bảng mã lỗi giao diện chuẩn hóa gồm: 400 (thiếu X-Event-Id, JSON hoặc giá trị sai), 401 (INVALID_SIGNATURE), 404 (không tìm thấy đối tác), 409 (IDENTITY_MISMATCH hoặc TENANT_REF_CONFLICT), 422 (tổng không khớp, ví dụ critical_count \> total_skus) và 500 (thiếu cấu hình khóa bí mật). Việc trả về HTTP 200 kèm duplicate: true khi trùng X-Event-Id tuân thủ đúng chuẩn giao diện idempotent, tránh bên gửi hiểu nhầm thao tác thử lại do rớt mạng là lỗi nghiệp vụ.
-
-## 4.6. Thiết kế giao diện người dùng (Frontend Web)
-
-Lớp giao diện người dùng (Frontend) của SupplyForge AI được xây dựng theo mô hình ứng dụng web một trang (SPA), hướng tới nhóm người phụ trách vận hành và quản lý danh mục không chuyên sâu về học máy. Giao diện tổ chức quy trình tương tác theo mạch từ nạp dữ liệu, kiểm tra cấu trúc và chất lượng, theo dõi tổng quan rủi ro danh mục, rà soát hàng đợi SKU ưu tiên đến xem giải thích chi tiết và cân nhắc phương án xử lý.
-
-Trước khi đăng nhập vào không gian vận hành, trang chủ của hệ thống trình bày trực quan luồng xử lý cốt lõi gồm ba bước: nạp tệp CSV đơn hàng (SKU, ngày, số lượng), kiểm tra chất lượng dữ liệu (cột thiếu, bản ghi trùng, phạm vi thời gian) và lọc ra danh sách SKU cần đội ngũ xem xét. Giao diện mở đầu cũng cung cấp lối vào nhanh cho việc nhập tệp dữ liệu, xem hướng dẫn hỗ trợ, trải nghiệm bản minh họa và đăng nhập tài khoản.\
+Trước khi đăng nhập vào không gian vận hành, trang chủ trình bày trực quan luồng xử lý cốt lõi gồm ba bước: nạp tệp CSV đơn hàng (mã SKU, ngày, số lượng), kiểm tra chất lượng dữ liệu (cột thiếu, bản ghi trùng, phạm vi thời gian) và lọc ra danh sách SKU cần đội ngũ xem xét. Giao diện mở đầu đồng thời cung cấp lối vào nhanh cho việc nhập tệp dữ liệu, xem hướng dẫn hỗ trợ, trải nghiệm bản minh họa và đăng nhập tài khoản.\
 ![](media/image9.png){width="6.099245406824147in" height="2.9210236220472443in"}
 
 *Hình 4.3. Trang chủ giới thiệu luồng xử lý cốt lõi và lối vào hệ thống SupplyForge AI.*
 
-Để minh họa trực quan các màn hình chức năng trong phạm vi mục này, các ảnh chụp giao diện dưới đây được ghi nhận trên môi trường triển khai cục bộ với bộ dữ liệu mẫu (Cửa hàng Minh họa, gồm 24 SKU). Các số liệu hiển thị trên màn hình chỉ phục vụ kiểm thử và trình diễn luồng tương tác giao diện, tách biệt hoàn toàn với kết quả đánh giá thực nghiệm trên bộ dữ liệu ngành Mẹ & Bé ở Chương 5.
+Để minh họa trực quan các màn hình chức năng trong phạm vi mục này, các ảnh chụp giao diện dưới đây được ghi nhận trên môi trường triển khai cục bộ với bộ dữ liệu mẫu (Cửa hàng Minh họa, gồm 24 SKU). Các số liệu trên màn hình chỉ phục vụ kiểm thử và trình diễn luồng tương tác giao diện, tách biệt hoàn toàn với kết quả đánh giá thực nghiệm trên bộ dữ liệu ngành Mẹ & Bé ở Chương 5.
 
 #### 4.6.1. Luồng nhập liệu và bảng điều khiển chất lượng dữ liệu 
 
-Phân hệ nhập liệu trên giao diện Frontend được thiết kế theo dạng trình hướng dẫn bốn bước tuần tự (*1. Tải tệp → 2. Kiểm tra → 3. Xác nhận cột → 4. Sẵn sàng phân tích*), tương ứng với luồng Wizard tương tác đã mô tả ở Mục 4.4.1. Cách tổ chức theo từng bước kiểm tra bắt buộc giúp người dùng phát hiện sớm lỗi cấu trúc hoặc sai lệch tên cột trước khi dữ liệu vận hành hiện hành bị thay đổi.
+Phân hệ nhập liệu được thiết kế dưới dạng trình hướng dẫn bốn bước tuần tự (*1. Tải tệp → 2. Kiểm tra → 3. Xác nhận cột → 4. Sẵn sàng phân tích*), tương ứng với quy trình tương tác đã mô tả ở Mục 4.4.1. Việc chia nhỏ theo từng bước kiểm tra bắt buộc giúp người dùng phát hiện sớm lỗi cấu trúc hoặc sai lệch tên cột trước khi dữ liệu vận hành hiện hành bị thay đổi.
 
-Tại **Bước 1 (Tải tệp)**, giao diện cho phép người dùng lựa chọn rõ một trong hai chế độ nạp dữ liệu: *Bổ sung dữ liệu* (hợp nhất thêm dữ liệu mới vào bộ dữ liệu hiện có, tương ứng chế độ INCREMENTAL) hoặc *Thiết lập mới* (thay thế bộ dữ liệu hiện hành, tương ứng chế độ INITIAL). Vùng tải tệp hỗ trợ thao tác kéo--thả hoặc chọn tệp CSV từ thiết bị, hiển thị tường minh các giới hạn kỹ thuật (khuyến nghị bảng mã UTF-8, dung lượng tối đa 500 MB và cơ chế quét theo luồng đối với tệp lớn). Ngoài ra, giao diện tích hợp sẵn hai nút *Tải tệp mẫu* và *Xem cấu trúc cột* nhằm giúp người dùng lần đầu dễ dàng chuẩn bị tệp đúng định dạng.\
+Tại **Bước 1 (Tải tệp)**, giao diện cho phép lựa chọn rõ một trong hai chế độ nạp dữ liệu: *Bổ sung dữ liệu* (hợp nhất thêm dữ liệu mới vào bộ dữ liệu hiện có) hoặc *Thiết lập mới* (thay thế hoàn toàn bộ dữ liệu hiện hành). Vùng tải tệp hỗ trợ kéo thả hoặc chọn tệp CSV từ thiết bị, hiển thị tường minh các giới hạn kỹ thuật (khuyến nghị bảng mã UTF-8, dung lượng tối đa 500 MB và cơ chế quét theo luồng cho tệp lớn). Ngoài ra, hai nút *Tải tệp mẫu* và *Xem cấu trúc cột* hỗ trợ người dùng mới chuẩn bị tệp đúng định dạng ngay từ lần đầu.\
 ![](media/image4.png){width="6.101744313210848in" height="3.4444444444444446in"}**\**
 
 *Hình 4.4. Giao diện Bước 1 trong quy trình nạp tệp dữ liệu bán hàng và tồn kho.*
@@ -261,12 +266,6 @@ Sau khi hệ thống kiểm tra định dạng và phân tích sơ bộ cấu tr
 ![](media/image1.png){width="6.101744313210848in" height="2.9305555555555554in"}
 
 *Hình 4.6. Hộp thoại cảnh báo xác nhận hai bước khi thực hiện thay thế bộ dữ liệu.*
-
-### 
-
-#### 
-
-#### 
 
 ###  4.6.2. Bảng điều khiển rủi ro và hàng đợi SKU
 
@@ -290,15 +289,15 @@ Từ bức tranh tổng quan, người dùng chuyển sang mục **Rủi ro danh
 
 ###  4.6.3. Trang chi tiết SKU và giải thích 
 
-Khi người dùng chọn một mặt hàng cụ thể trong hàng đợi rủi ro, hệ thống mở hộp thoại **Phân tích rủi ro chi tiết** nhằm cung cấp đầy đủ căn cứ giải thích ở cấp từng SKU. Minh họa trên SKU-2001 - Chuột không dây Nova, giao diện tách biệt rõ bốn khối thông tin để người dùng dễ dàng đối chiếu giữa đầu ra mô hình và dữ liệu thực tế:
+Khi người dùng chọn một mặt hàng cụ thể trong hàng đợi rủi ro, hệ thống mở hộp thoại **Phân tích rủi ro chi tiết** nhằm cung cấp đầy đủ căn cứ giải thích ở cấp từng SKU. Với SKU-1001 (Tai nghe không dây AirFlow), Hình 4.9 minh họa cách giao diện tách biệt rõ bốn khối thông tin để người dùng dễ dàng đối chiếu giữa đầu ra mô hình và dữ liệu thực tế:
 
-- **Tín hiệu đánh giá của mô hình:** Liệt kê các đặc trưng đóng góp nổi bật vào mức rủi ro được dự đoán theo thứ tự quan trọng, gồm *Tín hiệu chính* (tốc độ bán hàng thấp, ghi nhận 0 sản phẩm/ngày) và *Tín hiệu hỗ trợ* (tỷ lệ ngày không có đơn trong 90 ngày đạt 99,0%), đi kèm liên kết *Xem cách tính toán* nhằm bảo đảm tính minh bạch.
+- **Tín hiệu đánh giá của mô hình:** Hiển thị tín hiệu đóng góp nổi bật vào mức rủi ro được dự đoán gồm *1. Tỷ lệ ngày không có đơn cao* (nhãn *Tín hiệu hỗ trợ*, tỷ lệ ngày không có đơn trong 90 ngày đạt 99,0%), đi kèm liên kết *Xem cách tính toán* nhằm bảo đảm tính minh bạch.
 
-- **Số liệu bán hàng thực tế:** Trình bày bốn chỉ số quan sát gốc để người dùng tự kiểm chứng trực tiếp gồm lượng bán 30 ngày qua (0 sản phẩm), lượng bán 90 ngày qua (0 sản phẩm), tỷ lệ ngày không đơn (99,0%) và số ngày liên tục không đơn (108 ngày).
+- **Số liệu bán hàng thực tế:** Trình bày bốn chỉ số quan sát gốc để người dùng tự kiểm chứng trực tiếp gồm đã bán 30 ngày qua (0 sản phẩm), đã bán 90 ngày qua (0 sản phẩm), tỷ lệ ngày không đơn (99,0%) và số ngày liên tục chưa phát sinh đơn của SKU-1001 (218 ngày).
 
-- **Dự báo nhu cầu tương lai:** Hiển thị ước lượng nhu cầu ngắn hạn theo ba mốc 7 ngày, 14 ngày và 30 ngày tới (ghi nhận trạng thái khuyết rõ ràng bằng ký hiệu --- khi không có giá trị dự báo thay vì tự điền số giả định).
+- **Dự báo nhu cầu tương lai:** Hiển thị ước lượng nhu cầu ngắn hạn theo ba mốc gồm 7 ngày tới (1 đơn vị), 14 ngày tới (– đơn vị, biểu thị rõ trạng thái khuyết thay vì tự điền số giả định) và 30 ngày tới (2 đơn vị).
 
-- **Đề xuất phương án xử lý:** Đưa ra định hướng rà soát ban đầu cho nhóm rủi ro cao và cung cấp hai nút điều hướng sang màn hình *Xem định giá vốn đọng* và *Xem đề xuất xử lý*.
+- **Đề xuất phương án xử lý:** Đưa ra định hướng rà soát ban đầu cho nhóm nguy cơ vốn cao (*Ưu tiên đánh giá phương án giảm tồn kho và kịch bản thu hồi vốn*) và cung cấp hai nút điều hướng sang màn hình *Xem định giá vốn đọng* và *Xem đề xuất xử lý*.
 
 ![](media/image21.png){width="6.101744313210848in" height="2.8472222222222223in"}
 
@@ -314,52 +313,33 @@ Nhìn chung, thiết kế giao diện ở Mục 4.6 bảo đảm nhất quán ng
 
 ### 4.8.1. Môi trường triển khai và kiến trúc phân hệ
 
-Phân hệ back-office được triển khai trên Odoo 18.0.1.3 Community kết hợp PostgreSQL 15 (cơ sở dữ liệu SupplyForceAI) trong môi trường Docker gồm hai container chính và một môi trường kiểm thử tách biệt sf_test (cổng 8082) bổ sung container Mailpit để kiểm chứng gửi thư điện tử thực tế. Hệ thống cài đặt bốn module nguồn mở của cộng đồng OCA --- gồm contract, contract_payment_mode, contract_sale (kho OCA/contract nhánh 18.0) và account_payment_partner (kho OCA/bank-payment) --- nhằm thay thế hoàn toàn phân hệ Subscriptions trả phí của Odoo Enterprise. Toàn bộ phần mở rộng tích hợp nằm trong một module tự phát triển duy nhất là sf_risk_snapshot (phiên bản 18.0.1.1.5, tag dx-hotfix-20261216-final, commit c68f4f0). Quy ước bản địa hóa phân vai rõ: nhãn giao diện, quy tắc nhắc việc (Q1--Q5) và mẫu thư dùng tiếng Việt có dấu; mã quy tắc kiểm soát kỹ thuật (\[B\], \[C1\], \[C2\], \[B3\]) dùng ASCII để ổn định khi đối chiếu truy vấn.
+Phân hệ quản trị nội bộ được triển khai trên nền tảng Odoo 18 Community kết hợp PostgreSQL 15 (cơ sở dữ liệu SupplyForceAI) cùng một môi trường kiểm thử tách biệt có máy chủ thư giả lập Mailpit để kiểm chứng gửi thư điện tử thực tế. Hệ thống cài đặt bốn phân hệ mã nguồn mở của cộng đồng OCA về quản lý hợp đồng định kỳ và thanh toán, thay thế hoàn toàn phân hệ thuê bao trả phí của Odoo Enterprise. Toàn bộ phần mở rộng tích hợp được đóng gói trong một phân hệ tùy chỉnh duy nhất (Hình 4.11). Quy ước ngôn ngữ phân vai rõ ràng: nhãn giao diện, năm quy tắc nhắc việc (ERP-Q1–ERP-Q5) và mẫu thư sử dụng tiếng Việt có dấu; mã quy tắc kiểm soát kỹ thuật (\[B\], \[C1\], \[C2\], \[B3\]) dùng ký tự không dấu để thuận tiện đối chiếu trong quá trình kiểm thử.
 
 ![](media/image15.png){width="5.8in" height="1.4590944881889765in"}
 
 *Hình 4.11. Danh sách phân hệ tự phát triển sf_risk_snapshot và các module thuê bao OCA đã cài đặt trên Odoo 18 Community.*
 
-### 4.8.2. Mô hình dữ liệu rủi ro và mở rộng đối tượng CRM
+### 4.8.2. Mô hình dữ liệu rủi ro và mở rộng đối tượng cơ hội
 
-Mô hình sf.risk.snapshot lưu lịch sử bản ghi rủi ro từ SupplyForge AI gồm 8 trường: partner_id, snapshot_date, total_skus, critical_count, critical_pct, churn_risk (low/medium/high theo ngưỡng 40%/20%; trường hợp total_skus = 0 chủ đích xếp mức low để tránh báo động giả cho khách hàng mới), pain_point và event_id (UNIQUE). Phân quyền ir.model.access cho phép người dùng nội bộ Đọc/Ghi/Tạo nhưng cấm Xóa nhằm giữ toàn vẹn nhật ký đối chiếu.
+Phân hệ lưu trữ lịch sử bản ghi rủi ro nhận từ SupplyForge AI gồm 8 trường thông tin: khách hàng, ngày ghi nhận, tổng số SKU, số SKU rủi ro rất cao, tỷ lệ phần trăm tương ứng, mức rủi ro rời bỏ (ba mức Thấp, Trung bình và Cao theo ngưỡng 20% và 40%; trường hợp cửa hàng chưa có SKU được chủ đích xếp mức Thấp để tránh báo động giả), điểm nghẽn chính và mã sự kiện duy nhất chống trùng. Cơ chế phân quyền cho phép nhân sự nội bộ đọc, thêm và cập nhật bản ghi nhưng nghiêm cấm xóa nhằm giữ nguyên vẹn lịch sử đối chiếu.
 
-Trên đối tượng cơ hội (crm.lead), hệ thống mở rộng 15 trường x\_\* chia làm hai trang hiển thị (định nghĩa trong views/crm_lead_analytics.xml để tái lập được từ mã nguồn): 7 trường nhóm Thông tin ERP (x_erp_odoo_url, x_erp_odoo_company, x_erp_sku_count, x_erp_has_cost, x_erp_entitlement_granted_at, x_audit_by và x_erp_reject_reason đã ẩn để nhường chỗ cho danh mục chuẩn) và 8 trường nhóm Chỉ số phân tích (x_churn_risk, x_biggest_pain, x_critical_pct, x_critical_sku_count, x_last_snapshot, x_last_interaction_date, x_gmv_month, x_weird_spreadsheet). Sáu trường do hệ thống ghi được đặt thuộc tính chỉ đọc (readonly) ở tầng giao diện (View) thay vì tầng mô hình (Model) để tránh ORM tự chặn quy tắc \[C1\] ghi x_audit_by. Đặc biệt, việc giữ song song hai mốc thời gian x_last_snapshot (tín hiệu máy) và x_last_interaction_date (tín hiệu người) cho phép phát hiện sớm trạng thái \'dữ liệu tươi nhưng quan hệ nguội\' --- minh họa trực tiếp trên cơ hội Hana (Hình 4.12) với khoảng lệch 8 ngày (02/12 so với 24/11).
+Trên đối tượng cơ hội của phân hệ quản trị quan hệ khách hàng, hệ thống mở rộng 15 trường thông tin chia thành hai trang hiển thị được khai báo trong mã nguồn để bảo đảm khả năng tái lập: 7 trường nhóm *Thông tin ERP* (đường dẫn hệ thống Odoo của khách, tên công ty, số SKU dự kiến, trạng thái có giá vốn, thời điểm cấp quyền, người kiểm tra và trường lý do từ chối cũ đã ẩn để nhường chỗ cho danh mục chuẩn) cùng 8 trường nhóm *Chỉ số phân tích* (mức rủi ro rời bỏ, điểm nghẽn lớn nhất, tỷ lệ SKU rủi ro rất cao, số SKU rủi ro rất cao, thời điểm đồng bộ bản ghi gần nhất, ngày tương tác gần nhất của nhân viên, doanh số tháng và ghi chú tệp bảng tính bất thường). Sáu trường do hệ thống tự cập nhật được đặt chế độ chỉ đọc ở tầng giao diện thay vì tầng dữ liệu, nhằm tránh làm gián đoạn quy tắc tự động ghi nhận người kiểm tra. Việc duy trì song song hai mốc thời gian — tín hiệu từ máy (lần đồng bộ gần nhất) và tín hiệu từ người (lần tương tác gần nhất) — cho phép phát hiện sớm trạng thái "dữ liệu mới nhưng quan hệ nguội", minh họa trực tiếp trên cơ hội Hana (Hình 4.12) với khoảng lệch 8 ngày (02/12 so với 24/11).
 
 ![](media/image7.png){width="5.8in" height="4.383206474190726in"}
 
 *Hình 4.12. Trang Chỉ số phân tích trên cơ hội Hana (id 11) hiển thị sáu trường chỉ đọc ở tầng giao diện và hai mốc thời gian máy--người.*
 
-### 4.8.3. Pipeline 5 giai đoạn và cơ chế kiểm soát kép ở tầng dữ liệu
+### 4.8.3. Quy trình 5 giai đoạn và cơ chế kiểm soát kép ở tầng dữ liệu
 
-Quy trình cấp quyền ERP được tổ chức thành pipeline 5 giai đoạn tiếng Việt thuộc nhóm ERP Onboarding (team_id = 4): Mới → Kiểm tra → Chờ duyệt → Đã duyệt → Đang hoạt động (Hình 4.5). Duy nhất giai đoạn Đang hoạt động mang cờ is_won = True (giai đoạn Đã duyệt chưa mang cờ thắng vì khách chưa hoàn tất kết nối kỹ thuật); các yêu cầu bị từ chối được đánh dấu lưu trữ (active = False) kèm một trong 8 lý do mất khách chuẩn hóa (crm.lost.reason).
+Quy trình cấp quyền ERP được tổ chức thành bảng tiến độ gồm 5 giai đoạn tiếng Việt thuộc nhóm tiếp nhận khách hàng ERP: *Mới → Kiểm tra → Chờ duyệt → Đã duyệt → Đang hoạt động* (Hình 4.13). Duy nhất giai đoạn *Đang hoạt động* được đánh dấu là thành công (giai đoạn *Đã duyệt* chưa đánh dấu vì khách hàng chưa hoàn tất kết nối kỹ thuật). Các yêu cầu bị từ chối sẽ được chuyển sang trạng thái lưu trữ kèm một trong 8 lý do từ chối chuẩn hóa.
 
 ![](media/image6.png){width="5.8in" height="1.3857064741907261in"}
 
 *Hình 4.13. Bảng Kanban Pipeline 5 giai đoạn tiếng Việt của nhóm ERP Onboarding.*
 
-Thay vì ẩn nút trên giao diện (đã thử nghiệm bốn lần không hiệu quả và không ngăn được kéo thả Kanban hay gọi API trực tiếp), hệ thống đặt kiểm soát ở tầng dữ liệu thông qua 9 quy tắc tự động hóa (base.automation, Hình 4.14): 5 quy tắc nhắc việc theo thời gian (ERP-Q1..Q5) và 4 quy tắc kiểm soát kích hoạt theo sự kiện chuyển giai đoạn (on_stage_set, Bảng 4.8). Thứ tự thực thi tăng dần theo mã định danh (15 → 17 → 19) bảo đảm người dùng thiếu trường luôn nhận đúng thông báo tên trường thiếu trước khi kiểm tra quyền duyệt. Ở đợt gia cố chốt bản nộp (commit e5d0794, c68f4f0), Quy tắc 17 được bổ sung điều kiện chặn nhảy cóc khi x_audit_by rỗng (Hình 4.15a), Quy tắc 16 giữ nguyên ngữ cảnh env.user (không dùng sudo()), và tài khoản Administrator (id 2) được gỡ khỏi sales_team.group_sale_manager để không tồn tại \'cửa sau\' cho quản trị viên (Hình 4.15b). Toàn bộ mã nguồn 4 quy tắc được trình bày tại Phụ lục I.
+Thay vì ẩn nút trên giao diện — phương án đã thử nghiệm bốn lần nhưng không ngăn được việc kéo thả trực tiếp trên bảng tiến độ hay gọi giao diện lập trình — hệ thống đặt cơ chế kiểm soát ngay ở tầng dữ liệu thông qua 9 quy tắc tự động hóa (Hình 4.14): 5 quy tắc nhắc việc theo thời gian (ERP-Q1–ERP-Q5) và 4 quy tắc kiểm soát kích hoạt khi chuyển giai đoạn (Hình 4.25). Thứ tự thực thi tăng dần (15 → 17 → 19) bảo đảm người dùng nhập thiếu dữ liệu luôn nhận thông báo đúng trường còn thiếu trước khi hệ thống kiểm tra quyền phê duyệt. Trong đợt gia cố hoàn thiện, Quy tắc 17 được bổ sung điều kiện chặn thao tác nhảy cóc khi chưa ghi nhận người kiểm tra (Hình 4.15a), Quy tắc 16 giữ nguyên ngữ cảnh tài khoản đang thao tác mà không nâng quyền hệ thống, và tài khoản quản trị viên được gỡ khỏi nhóm trưởng nhóm kinh doanh để loại bỏ hoàn toàn khả năng vượt quyền duyệt (Hình 4.15b). Mã nguồn chi tiết của bốn quy tắc kiểm soát được trình bày tại Phụ lục I.
 
-**Bảng 4.8. Tóm tắt chín quy tắc tự động hóa trên đối tượng crm.lead**
-
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Nhóm & ID**     **Tên quy tắc**                                                                                                     **Cơ chế kích hoạt**                                                   **Hành vi thực thi**
-  ----------------- ------------------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------------- ----------------------------------------------------------------------------------------------------------
-  Nhắc việc\        ERP-Q1 (24h), Q2 (Kiểm tra 3 ngày), Q3 (Duyệt xong chưa cấp), Q4 (Chưa kết nối 7 ngày), Q5 (Nhắc gia hạn 14 ngày)   Theo thời gian (ngày tạo / ngày đổi giai đoạn / thời điểm cấp quyền)   Tạo hoạt động nhắc việc (Q1--Q4) hoặc gửi tự động mẫu thư ERP-YC-04 (Q5).
-  (10 -- 14)                                                                                                                                                                                                   
-
-  Kiểm soát\        Chặn duyệt khi thiếu thông tin                                                                                      Sự kiện chuyển giai đoạn (on_stage_set → Đã duyệt)                     Kiểm tra falsy 3 trường (URL Odoo, Số SKU dự kiến, Có giá vốn); thiếu ném UserError liệt kê đúng trường.
-  15 · \[B\]                                                                                                                                                                                                   
-
-  Kiểm soát\        Ghi người kiểm tra                                                                                                  on_stage_set → Kiểm tra                                                Ghi env.user.id vào x_audit_by (không dùng sudo()).
-  16 · \[C1\]                                                                                                                                                                                                  
-
-  Kiểm soát\        Chặn nhảy cóc và chặn tự duyệt                                                                                      on_stage_set → Đã duyệt                                                Ném UserError nếu x_audit_by rỗng (nhảy cóc) hoặc x_audit_by.id == env.user.id (tự duyệt).
-  17 · \[C2\]                                                                                                                                                                                                  
-
-  Kiểm soát\        Kiểm soát quyền duyệt                                                                                               on_stage_set → Đã duyệt                                                Chỉ cho phép thành viên sales_team.group_sale_manager; chặn cả Sales và Administrator.
-  19 · \[B3\]                                                                                                                                                                                                  
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+\[CHÈN HÌNH 4.25 — Sơ đồ chín quy tắc tự động hóa và thứ tự kiểm soát kép trên cơ hội | Nội dung cần vẽ: Hai nhánh tách rõ: (A) Nhánh 5 quy tắc nhắc việc theo thời gian ERP-Q1–ERP-Q5: ERP-Q1 (24h), ERP-Q2 (Kiểm tra 3 ngày), ERP-Q3 (Duyệt xong chưa cấp 1 ngày), ERP-Q4 (Chưa kết nối 7 ngày) tạo hoạt động nhắc việc; ERP-Q5 (Nhắc gia hạn 14 ngày) gửi tự động mẫu thư ERP-YC-04; (B) Nhánh 4 quy tắc kiểm soát chuyển giai đoạn: Quy tắc 16 \[C1\] khi vào Kiểm tra ghi người kiểm tra (không nâng quyền); khi chuyển sang Đã duyệt chạy tuần tự 15 \[B\] (kiểm tra 3 trường bắt buộc) → 17 \[C2\] (chặn nhảy cóc & tự duyệt) → 19 \[B3\] (chỉ trưởng nhóm bán hàng được duyệt, chặn cả nhân viên kinh doanh và quản trị viên). | Chú thích: Hình 4.25. Sơ đồ hoạt động của chín quy tắc tự động hóa trên đối tượng cơ hội (CRM).\]
 
 ![](media/image8.png){width="5.8in" height="5.325288713910761in"}
 
@@ -375,33 +355,33 @@ Thay vì ẩn nút trên giao diện (đã thử nghiệm bốn lần không hi�
 
 ### 4.8.4. Tự động hóa tác vụ dọn kho, truyền thông khách hàng và thuê bao SaaS
 
-1\) Tác vụ dọn kho tự động (Phase 2 --- commit ccbe0b5): Để khép kín vòng từ cảnh báo sang hành động mà không tạo thêm mô hình mới, hệ thống tận dụng mail.activity kết hợp loại hoạt động riêng \'SupplyForge -- Dọn kho\'. Ngay sau khi API /sf/api/risk-snapshot cập nhật đủ 5 trường lên crm.lead, phương thức \_sf_create_activity_safe(lead) (bọc savepoint và try/except) tự động sinh tác vụ hạn +3 ngày cho mức Cao (≥ 40%) và +7 ngày cho mức Trung bình (20--40%); mức Thấp không sinh tác vụ để tránh quá tải cảnh báo. Cơ chế chống nhiễu gồm ba lớp: không tạo trùng khi còn tác vụ mở, chỉ tạo khi mức rủi ro tăng/đổi bậc, và khoảng cách tối thiểu 7 ngày (cooldown). Trong ghi chú tác vụ mức Cao (Hình 4.16), hệ thống đính kèm hai nhánh hành động gợi ý --- Xả hàng (khi tín hiệu cho thấy rào cản giá hoặc còn cầu) và Ngừng nhập (khi tín hiệu cho thấy tỷ lệ bán bằng 0 kéo dài hoặc xu hướng giảm sâu) --- đóng vai trò tín hiệu tham khảo để người phụ trách đối chiếu thêm với dữ liệu tồn kho và giá vốn thực tế trước khi quyết định, phù hợp với nguyên tắc không suy luận nhân quả từ SHAP ở Mục 2.4.4 và 3.7.2.
+1\) **Tác vụ dọn kho tự động (giai đoạn 2):** Để khép kín vòng từ cảnh báo sang hành động mà không phát sinh mô hình dữ liệu mới, hệ thống tận dụng cơ chế quản lý công việc sẵn có của Odoo với loại tác vụ riêng *"SupplyForge – Dọn kho"*. Ngay sau khi giao diện tiếp nhận bản ghi rủi ro cập nhật đủ 5 chỉ số lên hồ sơ cơ hội (kiểm thử chống trùng lặp tại Hình 4.19), hệ thống tự động sinh tác vụ có hạn +3 ngày cho mức Cao (≥ 40%) và +7 ngày cho mức Trung bình (20–40%), còn mức Thấp không sinh tác vụ để tránh gây nhiễu cảnh báo. Cơ chế tạo tác vụ được bọc an toàn nhằm không làm hỏng giao dịch chính nếu xảy ra lỗi phụ, đồng thời áp dụng ba lớp chống nhiễu: không tạo trùng khi đang còn tác vụ mở, chỉ tạo khi mức rủi ro tăng hoặc đổi bậc, và giãn cách tối thiểu 7 ngày giữa hai lần cảnh báo. Ghi chú tác vụ mức Cao (Hình 4.16) đính kèm hai nhánh gợi ý — *Xả hàng* (khi tín hiệu cho thấy rào cản giá hoặc còn sức mua) và *Ngừng nhập* (khi tỷ lệ ngày không bán kéo dài hoặc xu hướng giảm sâu) — đóng vai trò tham khảo để người phụ trách đối chiếu với tồn kho và giá vốn thực tế trước khi quyết định, phù hợp nguyên tắc không suy luận nhân quả từ SHAP ở Mục 2.4.4 và 3.7.2.
 
 ![](media/image13.png){width="5.6in" height="5.089270559930009in"}
 
 *Hình 4.16. Tác vụ dọn kho tự động loại \'SupplyForge -- Dọn kho\' (mức Cao, hạn +3 ngày, gợi ý hai nhánh) trên cơ hội Hana.*
 
-2\) Thư viện sáu mẫu thư điện tử (ERP-YC-01...06): Bao gồm xác nhận yêu cầu (01), hướng dẫn cấp quyền (02), từ chối kèm lý do động (03), nhắc gia hạn động cộng 14 ngày ân hạn (04, gửi tự động qua Quy tắc 14), tạm ngưng cam kết giữ nguyên dữ liệu (05) và nhắc hạn mức 80--99% (06, bổ sung ở Phase 4). Mẫu quan trọng nhất ERP-YC-02 (1.110 ký tự, Hình 4.17) hướng dẫn khách tạo tài khoản dịch vụ quyền chỉ đọc trên đúng sáu mô hình tối thiểu (res.company, stock.warehouse, product.product, stock.quant, cùng cặp tiêu đề và chi tiết dòng đơn hàng pos.order/pos.order.line hoặc sale.order/sale.order.line) nhằm vừa đủ dựng chuỗi nhu cầu cấp SKU vừa giảm rào cản tâm lý về bảo mật. Cả 6/6 mẫu đã được kiểm chứng kết xuất UTF-8 sạch trên Mailpit (độ trễ 28--335 ms).
+2\) **Thư viện sáu mẫu thư điện tử (ERP-YC-01–ERP-YC-06):** Bao gồm xác nhận yêu cầu (01), hướng dẫn cấp quyền (02), từ chối kèm lý do động (03), nhắc gia hạn kèm 14 ngày ân hạn (04, gửi tự động qua Quy tắc 14), tạm ngưng cam kết giữ nguyên dữ liệu (05) và nhắc hạn mức 80–99% (06, bổ sung ở giai đoạn 4). Mẫu trọng tâm ERP-YC-02 (Hình 4.17) hướng dẫn khách hàng tạo tài khoản dịch vụ chỉ đọc trên đúng sáu nhóm dữ liệu tối thiểu (thông tin công ty, kho hàng, danh mục sản phẩm, tồn kho thực tế, cùng cặp bảng tiêu đề và chi tiết dòng đơn hàng bán hoặc tại quầy), vừa đủ dựng chuỗi nhu cầu cấp SKU vừa giảm lo ngại bảo mật. Cả 6/6 mẫu đã được kiểm chứng hiển thị tiếng Việt sạch trên Mailpit với độ trễ 28–335 ms.
 
 ![](media/image16.png){width="5.6in" height="3.536534339457568in"}
 
 *Hình 4.17. Kết quả kết xuất thực tế mẫu thư ERP-YC-02 trên Mailpit (HTML Check 100%, chuẩn thẻ danh sách \<ol\>, đủ cặp bảng .order.line).*
 
-3\) Danh mục sản phẩm, bảng giá và hợp đồng thuê bao OCA: Hệ thống cấu hình 4 sản phẩm với đơn vị tính Tháng (Months) gồm ba gói thuê bao (SF-BASIC 499.000 đ, SF-ADV 1.290.000 đ, SF-ENT 3.900.000 đ/tháng) và một khoản phụ phí vượt định mức (SF-ADD-50K 199.000 đ, hiển thị thành dòng thứ hai trên cùng hóa đơn --- Hình 4.18). Hai bảng giá VND được thiết lập: \'Không khuyến mãi\' (0%) và \'Khách hàng mới\' (giảm 10% hiệu lực 01/12/2026--31/01/2027, giới hạn phạm vi riêng cho SF-ADV vì SF-BASIC có BCR \< 1 còn SF-ENT dùng giá đàm phán tắt tính giá tự động). Ba mẫu hợp đồng định kỳ (SF Basic -- tháng, SF Advanced -- tháng, SF Enterprise -- năm với automatic_price = False) đều hạch toán vào sổ nhật ký kế toán riêng \'Dịch vụ định kỳ\' (SUBSC) và được tác vụ định kỳ số hiệu 29 (Generate Recurring Invoices from Contracts, chu kỳ 1 ngày) tự động sinh hóa đơn.
+3\) **Danh mục sản phẩm, bảng giá và hợp đồng thuê bao OCA:** Hệ thống cấu hình 4 sản phẩm tính theo đơn vị Tháng, gồm ba gói thuê bao (SF-BASIC 499.000 đ, SF-ADV 1.290.000 đ, SF-ENT 3.900.000 đ/tháng) và một khoản phụ phí vượt định mức (SF-ADD-50K 199.000 đ, hiển thị thành dòng thứ hai trên cùng hóa đơn — Hình 4.18). Hai bảng giá VND được thiết lập: *"Không khuyến mãi"* (0%) và *"Khách hàng mới"* (giảm 10% trong giai đoạn 01/12/2026–31/01/2027, chỉ áp dụng cho SF-ADV vì SF-BASIC có tỷ lệ lợi ích/chi phí thấp hơn 1 còn SF-ENT dùng giá đàm phán tắt tính giá tự động). Ba mẫu hợp đồng định kỳ (Cơ Bản theo tháng, Nâng Cao theo tháng, Doanh Nghiệp theo năm không tự áp giá) đều hạch toán vào sổ nhật ký kế toán riêng *"Dịch vụ định kỳ"* và tự động sinh hóa đơn hằng ngày thông qua tác vụ định kỳ.
 
 ![](media/image18.png){width="5.6in" height="4.941532152230971in"}
 
 *Hình 4.18. Hợp đồng khách hàng minh họa hai dòng (thuê bao SF-ADV áp bảng giá Khách hàng mới giảm 10% còn 1.161.000 đ và phụ phí SF-ADD-50K 199.000 đ).*
 
-### 4.8.5. Tích hợp hai chiều, nhật ký bất biến và quản trị hạn mức (Phase 3--4)
+### 4.8.5. Tích hợp hai chiều, nhật ký bất biến và quản trị hạn mức (giai đoạn 3–4)
 
 Ở giai đoạn mở rộng tích hợp, phân hệ Odoo hoàn thiện ba thành phần chịu tải và kiểm toán trọng yếu:
 
-- **Đồng bộ đối tác ba lớp chống trùng:** Giao diện POST /sf/api/partner-sync (commit efcab58) đối chiếu tuần tự theo ba lớp khóa --- (1) odoo_tenant_ref, (2) email chuẩn hóa, (3) số điện thoại chuẩn hóa --- tự động ghi bổ sung khóa thiếu hoặc khôi phục đối tác đã lưu trữ thay vì tạo trùng; phân định rõ quyền sở hữu dữ liệu (Odoo thắng với thông tin liên hệ, AI thắng với chỉ số phân tích).
+- **Đồng bộ đối tác ba lớp chống trùng:** Giao diện đồng bộ đối tác đối chiếu tuần tự theo ba lớp khóa — mã khách hàng, địa chỉ thư điện tử chuẩn hóa và số điện thoại chuẩn hóa — để tự động bổ sung khóa còn thiếu hoặc khôi phục hồ sơ đã lưu trữ thay vì tạo trùng; đồng thời phân định rõ quyền làm chủ dữ liệu (Odoo quản lý thông tin liên hệ, nền tảng AI quản lý chỉ số phân tích).
 
-- **Nhật ký giao dịch bất biến (Append-only):** Mô hình sf.transaction.log (11 cột: request_uid UNIQUE, event_id có chỉ mục, attempt_no, direction ai_to_odoo/odoo_to_ai, endpoint, payload_hash, status_code, error_code, duration_ms, odoo_partner_id, created_at) được bảo vệ tính bất biến hai lớp ở cả ACL (cấm ghi/xóa) và ORM (ghi đè write()/unlink() ném UserError, chặn cả sudo()). Để nhật ký ngoại lệ HTTP 500 không bị xóa khi giao dịch chính rollback, hệ thống tách hai đường ghi: log_in_transaction (cho 200/4xx) và log_isolated trên cursor độc lập commit ngay (cho 500).
+- **Nhật ký giao dịch bất biến:** Bảng nhật ký giao dịch gồm 11 trường thông tin (mã yêu cầu duy nhất, mã sự kiện, số lần thử, chiều giao tiếp, đích gọi, mã băm nội dung, mã trạng thái HTTP, mã lỗi, thời gian xử lý, đối tác liên quan và thời điểm ghi) được bảo vệ tính bất biến hai lớp ở cả tầng phân quyền (cấm sửa và xóa) lẫn tầng logic xử lý (mọi thao tác chỉnh sửa hoặc xóa đều bị từ chối kể cả từ tài khoản quản trị). Để nhật ký của các lỗi HTTP 500 không bị cuốn trôi khi giao dịch chính hoàn tác, hệ thống tách hai đường ghi: ghi chung trong giao dịch cho phản hồi 200/4xx và ghi trên kết nối độc lập chốt ngay cho lỗi 500.
 
-- **Quản trị định mức và Webhook outbound (Phase 4 --- commit 2781807):** Danh mục sf.plan.quota quản trị định mức lượt chạy AI theo gói (SF-BASIC: 40 lượt, SF-ADV: 200 lượt, SF-ENT: 1.500 lượt/tháng, SF-ADD-50K: +100 lượt/khối). Các hook Python trên contract.contract.write() và sale.order.action_confirm() đẩy webhook outbound ký HMAC-SHA256 sang nền tảng AI thông qua self.env.cr.postcommit.add(\...) kèm retry backoff (2s/4s) để bảo đảm không bao giờ đẩy thông báo của giao dịch bị rollback (Hình 4.20). Đánh đổi kiến trúc ở mức nguyên mẫu: do postcommit chạy đồng bộ trên worker HTTP, nếu máy chủ đích treo có thể giữ worker tối đa \~21 giây (3 × timeout 5s + 2s + 4s); ở quy mô tải cao cần tách sang hàng đợi bất đồng bộ (outbox/queue_job). Phần bộ đếm Redis và middleware chặn 429 phía AI (với cơ chế fail-open giới hạn 60 phút khi mất Redis) hiện ở trạng thái \[ĐX\].
+- **Quản trị định mức và đẩy sự kiện ra ngoài (giai đoạn 4):** Bảng định mức quản lý số lượt chạy AI theo từng gói (SF-BASIC: 40 lượt, SF-ADV: 200 lượt, SF-ENT: 1.500 lượt/tháng, phụ phí SF-ADD-50K: cộng 100 lượt/khối). Khi hợp đồng thay đổi trạng thái hoặc đơn hàng phụ phí được xác nhận, hệ thống đẩy sự kiện có chữ ký xác thực HMAC-SHA256 sang nền tảng AI ngay sau khi giao dịch cơ sở dữ liệu đã được chốt lưu thành công, kèm cơ chế thử lại với độ trễ tăng dần 2 giây và 4 giây (Hình 4.20) để không bao giờ phát thông báo của giao dịch bị hủy. Do bước đẩy sự kiện hiện chạy đồng bộ trên tiến trình xử lý HTTP, nếu máy chủ đích treo có thể giữ tiến trình tối đa khoảng 21 giây (3 lần chờ 5 giây cộng 2 giây và 4 giây); khi triển khai ở tải cao cần tách sang hàng đợi bất đồng bộ. Phần bộ đếm Redis và lớp chặn giới hạn tần suất HTTP 429 phía nền tảng AI (kèm cơ chế cho phép qua tạm tối đa 60 phút nếu mất kết nối Redis) hiện ở trạng thái thiết kế \[ĐX\].
 
 ![](media/image2.png){width="5.6in" height="2.5361701662292213in"}
 
@@ -411,23 +391,9 @@ Thay vì ẩn nút trên giao diện (đã thử nghiệm bốn lần không hi�
 
 *Hình 4.20. Nhật ký đẩy webhook outbound chiều odoo_to_ai trên bảng sf_transaction_log ghi nhận mã 200, 401, 500, timeout 5 giây và attempt_no 1--3.*
 
-## 4.9. Đối chiếu mức độ hiện thực hóa và ranh giới mở rộng (Mục 4.8 khung chung)
+## 4.9. Đối chiếu mức độ hiện thực hóa và ranh giới mở rộng
 
-**Bảng 4.9. Phân định chức năng đã hiện thực và phạm vi thiết kế đề xuất \[ĐX\] phía ERP**
-
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Hạng mục**                                                                                        **Trạng thái**                                                       **Bằng chứng kiểm chứng**
-  --------------------------------------------------------------------------------------------------- -------------------------------------------------------------------- ----------------------------------------------------------------------------
-  Khảo sát AS-IS/TO-BE, đặc tả SF-EP-001 & SF-DM-001                                                  Hoàn tất (trừ bảng khảo sát Mục 4.2.1 chờ bổ sung)                   Sơ đồ Hình 4.1--4.2, bộ 4 tệp SF-DM-001.
-
-  Cấu hình lõi Odoo 18 (Pipeline, 15 trường, 9 quy tắc, 6 mẫu thư, 4 SP, 3 hợp đồng OCA)              Đã triển khai & đóng băng                                            50/50 PASS verify_final.sql v7; 11/11 ca kiểm soát kép; 6/6 Mailpit.
-
-  Đồng bộ 5 trường, Tác vụ dọn kho (Phase 1--2), Nhật ký bất biến & Đồng bộ đối tác 3 lớp (Phase 3)   Đã triển khai hoàn chỉnh phía Odoo                                   48 ca L2 + 12 phép phá thử trên sf_test; commit 4704589, ccbe0b5, efcab58.
-
-  Quản trị định mức sf.plan.quota & Webhook outbound (Phase 4)                                        Đã triển khai phía Odoo (mock server); bộ đếm Redis phía AI \[ĐX\]   18 ca L2 + 5 phép phá thử (Q1--Q4, Q6); commit 2781807.
-
-  Đánh giá hiệu quả chiến dịch xả hàng 90 ngày thực địa                                               Thiết kế đề xuất \[ĐX\]                                              Khung 4 chỉ số và công thức quy đổi tại Mục 5.5.4.
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+\[CHÈN HÌNH 4.26 — Sơ đồ đối chiếu mức độ hiện thực hóa và ranh giới mở rộng \[ĐX\] phía ERP | Nội dung cần vẽ: Sơ đồ phân tầng 3 mức trạng thái kèm bằng chứng kiểm chứng: (1) Đã triển khai & đóng băng — khảo sát AS-IS/TO-BE, SF-EP-001 & SF-DM-001 (Hình 4.1–4.2, bộ 4 tệp SF-DM-001; riêng bảng khảo sát Mục 4.2.1 chờ bổ sung); cấu hình lõi Odoo 18 (50/50 phép kiểm áp dụng đạt yêu cầu ở phiên bản 7; 11/11 ca kiểm soát kép; 6/6 Mailpit); (2) Đã triển khai phía Odoo (kiểm chứng trên môi trường kiểm thử với máy chủ giả lập) — giai đoạn 1–3 gồm đồng bộ 5 trường, tác vụ dọn kho, nhật ký bất biến, đối tác 3 lớp (48 ca L2 + 12 phép phá thử) và giai đoạn 4 gồm định mức lượt chạy & cơ chế gửi sự kiện từ Odoo đến SupplyForge AI (18 ca L2 + 5 phép phá thử; Q1–Q4 tầng A chạy trên cả hai CSDL, Q5–Q6 tầng B chạy trên môi trường kiểm thử); (3) Thiết kế đề xuất \[ĐX\] — bộ đếm Redis và lớp trung gian chặn 429 phía AI và đánh giá hiệu quả chiến dịch xả hàng 90 ngày thực địa (khung 4 chỉ số và công thức quy đổi tại Mục 5.5.3). | Chú thích: Hình 4.26. Phân định chức năng đã hiện thực hóa và phạm vi thiết kế đề xuất \[ĐX\] phía ERP.\]
 
 # PHẦN 3. CÁC MỤC BỔ SUNG CHO CHƯƠNG 5 --- KIỂM THỬ ODOO, ĐÁNH GIÁ KINH TẾ VÀ THẢO LUẬN
 
@@ -435,9 +401,9 @@ Thay vì ẩn nút trên giao diện (đã thử nghiệm bốn lần không hi�
 
 ### 5.4.1. Bộ dữ liệu minh họa và kết quả kiểm thử hai tầng
 
-Phân hệ Odoo được kiểm thử trên bộ dữ liệu đóng băng gồm 40 bản ghi rủi ro (max_id = 120, trong đó có 8 bản ghi lịch sử gán mã legacy-001...008 để bảo toàn bất biến UNIQUE không NULL) và 3 khách hàng minh họa chạm đúng ba nhánh ngưỡng phân loại cấp cửa hàng: Shop Mẹ và Bé Hana (id 11, 68/150 SKU = 45,33% → Cao), Tạp hóa Minh Anh (id 13, 12/150 SKU = 8,00% → Thấp) và Shop Thời trang Zizi (id 12, 20/80 SKU = 25,00% → Trung bình, ở trạng thái lưu trữ MẤT nhưng bảo toàn chỉ số phân tích).
+Phân hệ Odoo được kiểm thử trên bộ dữ liệu đóng băng gồm 40 bản ghi rủi ro (trong đó có 8 bản ghi lịch sử được gán mã riêng để bảo toàn ràng buộc duy nhất không rỗng) và 3 khách hàng minh họa chạm đúng ba nhánh ngưỡng phân loại cấp cửa hàng: Shop Mẹ và Bé Hana (68/150 SKU = 45,33% → Cao), Tạp hóa Minh Anh (12/150 SKU = 8,00% → Thấp) và Shop Thời trang Zizi (20/80 SKU = 25,00% → Trung bình, ở trạng thái lưu trữ nhưng vẫn bảo toàn chỉ số phân tích).
 
-Quá trình kiểm chứng tổ chức theo hai tầng bổ trợ nhau: (1) Tầng tự động bằng tệp verify_final.sql v7 gồm 55 phép kiểm phân ba tầng A/B/F (Dữ liệu D1--D14, Cấu hình C1--C15, Bảo mật S1--S5, Tác vụ dọn kho A0--A6, Nhật ký & Đối tác T1--T7, Định mức & Webhook Q1--Q6). Đáng chú ý, công cụ kiểm chứng thiết kế ba nhánh kết luận (Đạt / Không đạt / Chưa kết luận được khi số phép chạy nhỏ hơn ngưỡng) để triệt tiêu lỗi báo đạt giả trên tập rỗng. Kết quả đạt tuyệt đối 50/50 PASS trên DB nộp bài SupplyForceAI (0 FAIL, 5 SKIP tầng B, Hình 5.1) và 51/51 PASS trên DB kiểm thử sf_test (0 FAIL, 4 SKIP tầng F). (2) Tầng hành vi thủ công và tích hợp gồm 66 kịch bản L2 của Phase 1--4, 20/20 ca kiểm thử UAT-06 (Hình 5.2), 6/6 mẫu thư kiểm chứng qua SMTP Mailpit (độ trễ 28--335 ms), 11/11 ca kiểm soát kép chứng minh chặn thật trên SupplyForceAI qua savepoint/rollback (chặn thiếu trường, nhảy cóc, tự duyệt, Sales id 40 và Administrator id 2) cùng 16 kịch bản chấp nhận người dùng (UAT-01...16, chi tiết tại Phụ lục II).
+Quá trình kiểm chứng tổ chức theo hai tầng bổ trợ nhau: (1) Tầng tự động gồm 55 phép kiểm phân ba tầng A/B/F (Dữ liệu D1–D14, Cấu hình C1–C15 gồm C11b, Bảo mật S1–S5, Tác vụ dọn kho A0–A6, Nhật ký & Đối tác T1–T7, Định mức & đẩy sự kiện Q1–Q6; xem điều kiện của từng phép kiểm tại Bảng 4.5). Công cụ kiểm chứng được thiết kế ba nhánh kết luận (Đạt, Không đạt và Chưa kết luận được khi số phép chạy thiếu ngưỡng) để triệt tiêu lỗi báo đạt giả trên tập rỗng. Kết quả đạt 50/50 phép kiểm áp dụng trên cơ sở dữ liệu nộp bài SupplyForceAI (trên tổng 55 phép: 0 lỗi, 5 bỏ qua ở tầng B, Hình 5.1) và 51/51 phép kiểm áp dụng trên cơ sở dữ liệu kiểm thử tách biệt (trên tổng 55 phép: 0 lỗi, 4 bỏ qua ở tầng F). (2) Tầng hành vi thủ công và tích hợp gồm 66 kịch bản kiểm thử hành vi giai đoạn 1–4, 20/20 ca kiểm thử UAT-06 (Hình 5.2), 6/6 mẫu thư kiểm chứng qua máy chủ Mailpit (độ trễ 28–335 ms), 11/11 ca kiểm soát kép chứng minh chặn thật trên cơ sở dữ liệu nộp bài qua điểm lưu tạm và hoàn tác (chặn thiếu trường, nhảy cóc, tự duyệt, nhân viên kinh doanh và quản trị viên) cùng 16 kịch bản chấp nhận người dùng (UAT-01–UAT-16; kết quả sáu tiêu chí nghiệm thu tại Bảng 5.1 và chi tiết kịch bản tại Phụ lục II).
 
 ![](media/image17.png){width="5.8in" height="2.415449475065617in"}
 
@@ -458,28 +424,28 @@ Quá trình kiểm chứng tổ chức theo hai tầng bổ trợ nhau: (1) Tầ
 
   3             Không từ chối thiếu lý do mất khách              100%          0/1 lưu trữ thiếu lý do                                                Đạt
 
-  4             Thông báo trong ứng dụng ≤ 30 phút & gửi email   ≥ 95%         0,0 phút trong app (n=2); 6/6 email Mailpit trong 28--335 ms (\< 1s)   Đạt
+  4             Thông báo trong ứng dụng ≤ 30 phút & gửi email   ≥ 95%         0,0 phút trong ứng dụng (n=2); 6/6 thư Mailpit trong 28–335 ms (\< 1s)     Đạt
 
-  5             Cấp quyền có người kiểm tra & thời điểm hợp lệ   100%          1/1 (UAT-06 id 30: x_audit_by=40, duyệt bởi id 7 ≠ 40, is_won=true)    Đạt
+  5             Cấp quyền có người kiểm tra & thời điểm hợp lệ   100%          1/1 (kịch bản UAT-06: người duyệt khác người kiểm tra, đánh dấu thành công)   Đạt
 
-  6             Thời gian đến lần đồng bộ đầu tiên               ≤ 4 ngày      Trung vị 1,23 ngày (n=3)                                               Đạt
-  ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  6             Thời gian đến lần đồng bộ đầu tiên               ≤ 4 ngày      Trung vị 1,23 ngày (n=3)                                                      Đạt
+  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-**Ghi nhận giới hạn UAT:** Giới hạn phương pháp luận của UAT: Do hệ thống chưa vận hành trên khách hàng thật, kiểm thử chấp nhận được thực hiện theo phương thức đóng vai theo đúng phân quyền (role-based walkthrough: Nhân viên Sales id 40, Trưởng nhóm Sales id 7, Administrator id 2) trên cỡ mẫu đóng băng nhỏ (n = 1 đến n = 3). Vì vậy, kết quả 6/6 tiêu chí và nhận định thời gian làm quen ≤ 15 phút (NFR-01) mang ý nghĩa xác minh chuẩn chức năng (functional baseline) ở mức nguyên mẫu, không thay thế kiểm định SLA thống kê hay khảo sát người dùng ngoài nhóm trên thực địa.
+**Giới hạn phương pháp luận của UAT:** Do hệ thống chưa vận hành trên khách hàng thật, kiểm thử chấp nhận được thực hiện theo phương thức đóng vai đúng phân quyền (nhân viên kinh doanh, trưởng nhóm kinh doanh và quản trị viên) trên cỡ mẫu đóng băng nhỏ (n = 1 đến n = 3). Vì vậy, kết quả 6/6 tiêu chí và nhận định thời gian làm quen ≤ 15 phút (NFR-01) mang ý nghĩa xác minh chuẩn chức năng ở mức nguyên mẫu, không thay thế kiểm định mức dịch vụ thống kê hay khảo sát người dùng ngoài nhóm trên thực địa.
 
 ### 5.4.2. Khả năng tái lập cấu hình và thử nghiệm khai báo hóa
 
-Cấu trúc triển khai phân tách rõ hai lớp: toàn bộ mô hình dữ liệu (sf.risk.snapshot, sf.transaction.log, sf.plan.quota), 15 trường mở rộng, giao diện hai trang, logic tác vụ dọn kho và webhook outbound tái lập được 100% từ mã nguồn module sf_risk_snapshot; trong khi cấu hình nghiệp vụ tạo qua giao diện (5 giai đoạn, 8 lý do, 4 sản phẩm, 2 bảng giá, 3 mẫu hợp đồng, 9 quy tắc, 6 mẫu thư) nằm trong cơ sở dữ liệu. Do đó, bản sao lưu chốt backups/sf_final_20261216_final_v3.dump (kích thước 11.180.296 byte, SHA-256: EEF6A65E2ACE3F1FEC2109E10E2A967B8ECC3034CC1B259090BE61DB58617FD8) là thành phần bắt buộc của sản phẩm bàn giao và đã được kiểm chứng khôi phục thực tế bằng lệnh pg_restore \--clean \--no-owner sang cơ sở dữ liệu tạm (sf_restore_v3_check), đạt lại trọn vẹn 50/50 phép kiểm v7.
+Cấu trúc triển khai phân tách rõ hai lớp: toàn bộ mô hình dữ liệu (lịch sử bản ghi rủi ro, nhật ký giao dịch bất biến và bảng định mức gói), 15 trường mở rộng, giao diện hai trang, logic tác vụ dọn kho và cơ chế đẩy sự kiện ra ngoài được tái lập 100% từ mã nguồn phân hệ tùy chỉnh; trong khi cấu hình nghiệp vụ thiết lập qua giao diện (5 giai đoạn, 8 lý do từ chối, 4 sản phẩm, 2 bảng giá, 3 mẫu hợp đồng, 9 quy tắc tự động hóa và 6 mẫu thư) nằm trong cơ sở dữ liệu. Do đó, bản sao lưu chốt (kích thước 11.180.296 byte, có mã kiểm tra toàn vẹn SHA-256) là thành phần bắt buộc của sản phẩm bàn giao và đã được kiểm chứng khôi phục thực tế sang cơ sở dữ liệu tạm, đạt lại trọn vẹn 50/50 phép kiểm áp dụng.
 
-Nhóm cũng đã thử nghiệm xuất toàn bộ 53 bản ghi cấu hình trên 13 mô hình sang tệp XML khai báo (config_seed.xml) để dựng lại hoàn toàn từ mã nguồn. Tuy nhiên, dù bộ kiểm chứng theo định danh báo đạt 56/56, kiểm tra dữ liệu thật phát hiện ba lỗi ngữ nghĩa nghiêm trọng: bốn giai đoạn ghi đè mã ngoài của module crm bị bỏ qua do cờ noupdate (giữ tên tiếng Anh); nhân tử đơn vị tính Tháng bị xuất thành 1,0 (hiểu 1 tháng = 1 ngày); và các mẫu thư thiếu trường tiêu đề. Vì rủi ro ghi đè ngược khi nâng cấp, tệp XML được rút khỏi manifest và ghi nhận thành hướng phát triển kèm yêu cầu kiểm chứng theo giá trị.
+Nhóm cũng đã thử nghiệm xuất toàn bộ 53 bản ghi cấu hình trên 13 bảng dữ liệu sang tệp khai báo XML để dựng lại hoàn toàn từ mã nguồn. Tuy nhiên, dù bộ kiểm chứng theo định danh báo đạt 56/56, kiểm tra dữ liệu thật phát hiện ba lỗi ngữ nghĩa nghiêm trọng: bốn giai đoạn ghi đè định danh gốc bị bỏ qua do cờ khóa cập nhật (giữ nguyên tên tiếng Anh); hệ số quy đổi đơn vị tính Tháng bị xuất thành 1,0 (hiểu sai 1 tháng bằng 1 ngày); và các mẫu thư thiếu tiêu đề. Vì rủi ro ghi đè ngược khi nâng cấp, tệp khai báo XML được rút khỏi bản bàn giao và chuyển thành hướng phát triển kèm yêu cầu kiểm chứng theo giá trị thực.
 
-## 5.5. Đánh giá chi phí -- lợi ích và khả năng áp dụng thực tiễn
+## 5.5. Đánh giá chi phí – lợi ích và khả năng áp dụng thực tiễn
 
 ### 5.5.1. Phân tầng độ tin cậy số liệu và cơ cấu chi phí vận hành
 
-Mục này trình bày mô hình phân tích khả thi kinh tế (không phải báo cáo tài chính thực nghiệm). Mọi số liệu được gắn nhãn theo ba mức tin cậy: \[ST\] cho đơn giá bán ba gói thuê bao đã cấu hình trong Odoo; \[TT\] cho mặt bằng giá niêm yết hạ tầng đám mây và bản quyền Odoo Enterprise; và \[GD\] cho tỷ trọng chọn gói (60/30/10), biến phí lượt chạy, điểm hòa vốn và tỷ lệ lợi ích/chi phí (BCR). Tuân thủ nguyên tắc hai chủ thể, chi phí -- lợi ích của nhà cung cấp và của nhà bán hàng được tính tách biệt, không cộng gộp.
+Mục này trình bày mô hình phân tích khả thi kinh tế (không phải báo cáo tài chính thực nghiệm). Mọi số liệu được gắn nhãn theo ba mức tin cậy: \[ST\] cho đơn giá bán ba gói thuê bao đã cấu hình trong Odoo; \[TT\] cho mặt bằng giá niêm yết hạ tầng đám mây và bản quyền Odoo Enterprise; và \[GD\] cho tỷ trọng chọn gói (60/30/10), biến phí lượt chạy, điểm hòa vốn và tỷ lệ lợi ích/chi phí (BCR). Tuân thủ nguyên tắc hai chủ thể, chi phí – lợi ích của nhà cung cấp và của nhà bán hàng được tính tách biệt, không cộng gộp.
 
-Chi phí cố định hạ tầng hằng tháng cho phương án tự vận hành ước tính 2.700.000 đồng \[TT\] (gồm VPS SupplyForge AI 4 vCPU/8 GB RAM: 1,2 triệu; VPS Odoo 2 vCPU/4 GB RAM: 0,6 triệu; Object Storage sao lưu: 0,25 triệu; tên miền/SSL/SMTP: 0,25 triệu; giám sát hạ tầng: 0,4 triệu). Phương án thuê ngoài vận hành bổ sung 7.500.000 đ/tháng nhân sự bán thời gian \[GD\], nâng tổng định phí lên 10.200.000 đ/tháng (mô hình chưa vốn hóa chi phí thu hút khách hàng CAC và công sức tiền bán hàng của bước audit miễn phí).
+Chi phí cố định hạ tầng hằng tháng cho phương án tự vận hành ước tính 2.700.000 đồng \[TT\] (gồm máy chủ ảo SupplyForge AI 4 vCPU/8 GB RAM: 1,2 triệu; máy chủ ảo Odoo 2 vCPU/4 GB RAM: 0,6 triệu; lưu trữ đối tượng sao lưu: 0,25 triệu; tên miền/SSL/gửi thư: 0,25 triệu; giám sát hạ tầng: 0,4 triệu). Phương án thuê ngoài vận hành bổ sung 7.500.000 đ/tháng nhân sự bán thời gian \[GD\], nâng tổng định phí lên 10.200.000 đ/tháng (mô hình chưa vốn hóa chi phí thu hút khách hàng và công sức tiền bán hàng của bước kiểm tra dữ liệu miễn phí; phân rã biến phí, biên lợi nhuận gộp và điểm hòa vốn tại Bảng 5.2).
 
 **Bảng 5.2. Phân rã biến phí, biên lợi nhuận gộp theo gói và phân tích độ nhạy điểm hòa vốn \[GD\]**
 
@@ -501,7 +467,7 @@ Chi phí cố định hạ tầng hằng tháng cho phương án tự vận hàn
 
 ### 5.5.2. So sánh chi phí nền tảng 36 tháng và tỷ lệ lợi ích/chi phí (BCR) cho nhà bán hàng
 
-Xét riêng chi phí bản quyền phần mềm và thiết lập phân hệ ERP trong 36 tháng cho 5 người dùng nội bộ (tách biệt chi phí VPS đã tính ở trên): phương án Odoo Enterprise gói Custom (\~24,90 USD/user/tháng × 5 user × 36 tháng, bắt buộc gói Custom để cài module tự phát triển) tiêu tốn khoảng 112.000.000 đồng \[TT\]; trong khi phương án Odoo 18 Community kết hợp 4 module OCA chỉ tốn khoảng 2.750.000 đồng chi phí cài đặt ban đầu --- tiết kiệm khoảng 109.250.000 đồng (97,5%).
+Xét riêng chi phí bản quyền phần mềm và thiết lập phân hệ ERP trong 36 tháng cho 5 người dùng nội bộ (tách biệt chi phí máy chủ ảo đã tính ở trên): phương án Odoo Enterprise gói tùy chỉnh (\~24,90 USD/người dùng/tháng × 5 người dùng × 36 tháng, bắt buộc để cài phân hệ tự phát triển) tiêu tốn khoảng 112.000.000 đồng \[TT\]; trong khi phương án Odoo 18 Community kết hợp 4 phân hệ OCA chỉ tốn khoảng 2.750.000 đồng chi phí cài đặt ban đầu — tiết kiệm khoảng 109.250.000 đồng (97,5%).
 
 Ở góc nhìn nhà bán hàng, áp dụng công thức BCR = (Vốn tồn rủi ro bình quân/năm × Tỷ lệ tiết kiệm ròng kỳ vọng 15,35%/năm) / Phí thuê bao cả năm \[GD\] (mức 15,35% thận trọng hơn mức 34,3% ở ví dụ đơn lẻ Mục 4.2.1 để trừ biên an toàn vận hành), kết quả phân khúc cho thấy sự phân hóa rõ rệt (Bảng 5.3).
 
@@ -519,69 +485,69 @@ Xét riêng chi phí bản quyền phần mềm và thiết lập phân hệ ERP
 
 ### 5.5.3. Khung đánh giá chiến dịch xả hàng 90 ngày \[ĐX\] và khả năng áp dụng cho SME
 
-Để chuyển đổi mô hình dự báo thành bằng chứng thực nghiệm khi triển khai thí điểm 90 ngày, khóa luận thiết kế khung đánh giá gồm bốn chỉ số đo trực tiếp: (1) Tỉ lệ vốn thu hồi (doanh thu xả hàng / giá vốn tồn), (2) Thời gian từ cảnh báo đến hết tồn, (3) Mức giảm giá thực tế so với giá niêm yết, và (4) Tồn kho dư \> 90 ngày sau xử lý. Công thức quy đổi tiết kiệm mỗi mã hàng là: Giá vốn × \[(1 − tỉ lệ thu hồi cũ) − (1 − tỉ lệ thu hồi mới)\] + chi phí lưu kho tiết kiệm được. Bốn hạn chế phương pháp cần lưu ý khi triển khai thí điểm là: chưa có khách hàng thật, cỡ mẫu nhỏ (phải so sánh trước--sau), hiệu ứng học tập theo thời gian, và chưa tách riêng được đóng góp của lời giải thích SHAP so với bản thân cảnh báo (cần thử nghiệm đối chứng có/không có giải thích ở nghiên cứu tiếp theo).
+Để chuyển đổi mô hình dự báo thành bằng chứng thực nghiệm khi triển khai thí điểm 90 ngày, khóa luận thiết kế khung đánh giá gồm bốn chỉ số đo trực tiếp: (1) Tỉ lệ vốn thu hồi (doanh thu xả hàng / giá vốn tồn), (2) Thời gian từ cảnh báo đến hết tồn, (3) Mức giảm giá thực tế so với giá niêm yết, và (4) Tồn kho dư \> 90 ngày sau xử lý. Công thức quy đổi tiết kiệm mỗi mã hàng là: Giá vốn × \[(1 − tỉ lệ thu hồi cũ) − (1 − tỉ lệ thu hồi mới)\] + chi phí lưu kho tiết kiệm được. Bốn hạn chế phương pháp cần lưu ý khi triển khai thí điểm là: chưa có khách hàng thật, cỡ mẫu nhỏ (phải so sánh trước–sau), hiệu ứng học tập theo thời gian, và chưa tách riêng được đóng góp của lời giải thích SHAP so với bản thân cảnh báo (cần thử nghiệm đối chứng có/không có giải thích ở nghiên cứu tiếp theo).
 
-Về khả năng áp dụng thực tiễn cho nhà bán hàng SME Việt Nam, giải pháp xử lý đồng thời bốn rào cản chính: (i) hỗ trợ song song luồng nhập CSV 3 trường bắt buộc cho nhóm chưa có ERP; (ii) chỉ yêu cầu tài khoản dịch vụ chỉ đọc 6 mô hình tối thiểu để giảm lo ngại lộ dữ liệu; (iii) tiết kiệm 97,5% chi phí bản quyền nhờ Odoo Community + OCA; và (iv) áp dụng mô hình bán hàng có hỗ trợ (sales-assisted) kèm audit dữ liệu đầu vào để khắc phục dữ liệu bẩn/thiếu giá vốn.
+Về khả năng áp dụng thực tiễn cho nhà bán hàng SME Việt Nam, giải pháp xử lý đồng thời bốn rào cản chính: (i) hỗ trợ song song luồng nhập tệp CSV 3 trường bắt buộc cho nhóm chưa có ERP; (ii) chỉ yêu cầu tài khoản dịch vụ chỉ đọc 6 nhóm dữ liệu tối thiểu để giảm lo ngại lộ dữ liệu; (iii) tiết kiệm 97,5% chi phí bản quyền nhờ Odoo Community và OCA; và (iv) áp dụng mô hình bán hàng có hỗ trợ kèm kiểm tra dữ liệu đầu vào miễn phí để khắc phục dữ liệu bẩn hoặc thiếu giá vốn.
 
-## 5.6. Thảo luận tổng hợp --- Mười bài học kỹ thuật từ triển khai tích hợp ERP
+## 5.6. Thảo luận tổng hợp — Mười bài học kỹ thuật từ triển khai tích hợp ERP
 
-Bên cạnh thảo luận về giới hạn mô hình và hiệu năng tải ở Mục 5.2--5.3, quá trình triển khai thực chiến phân hệ Odoo 18 ERP (gồm 6 bài học giai đoạn lõi và 4 bài học mở rộng Phase 1--4) rút ra mười bài học kỹ thuật đều gắn với sự cố có thật và phép kiểm khắc phục tương ứng (Bảng 5.4). Trong đó, bốn phát hiện có giá trị tham khảo cao nhất cho các hệ thống tích hợp ERP gồm: (1) cấu hình đúng cú pháp không đồng nghĩa đúng nghiệp vụ (cờ is_won để NULL làm báo cáo bằng 0 mà không báo lỗi); (2) ẩn nút không phải biện pháp kiểm soát (chỉ chặn ở tầng dữ liệu mới phủ được Kanban/API); (3) công cụ kiểm chứng thiếu nhánh \'Chưa kết luận được\' sẽ báo đạt giả trên tập rỗng; và (4) các cơ chế đặc thù của Odoo 18 ORM (cache Float 0.0 để lại NULL trong PostgreSQL, \_\_slots\_\_ trên BaseModel, \@ormcache trên tham số hệ thống, tách cursor log_isolated chống mất nhật ký khi 500 rollback, và đẩy webhook sau commit qua cr.postcommit.add).
+Bên cạnh thảo luận về giới hạn mô hình và hiệu năng tải ở Mục 5.2–5.3, quá trình triển khai thực tế phân hệ Odoo 18 ERP (gồm 6 bài học giai đoạn lõi và 4 bài học mở rộng giai đoạn 1–4) rút ra mười bài học kỹ thuật gắn với sự cố có thật và phép kiểm khắc phục tương ứng (Bảng 5.4). Bốn phát hiện có giá trị tham khảo cao nhất gồm: (1) cấu hình đúng cú pháp không đồng nghĩa đúng nghiệp vụ (cờ thành công để rỗng làm báo cáo bằng 0 mà không báo lỗi); (2) ẩn nút giao diện không phải biện pháp kiểm soát (chỉ chặn ở tầng dữ liệu mới phủ kín kéo thả và giao diện lập trình); (3) công cụ kiểm chứng thiếu nhánh "Chưa kết luận được" sẽ báo đạt giả trên tập rỗng; và (4) các cơ chế đặc thù tầng quản lý dữ liệu của Odoo 18 dễ gây lỗi ngầm (bộ nhớ đệm số thực bằng 0 để lại giá trị rỗng, hạn chế gán thuộc tính động và lưu đệm tham số hệ thống, mất nhật ký khi lỗi 500 hoàn tác, và đẩy sự kiện sau khi giao dịch được chốt lưu).
 
 **Bảng 5.4. Tổng hợp mười bài học kỹ thuật rút ra từ triển khai tích hợp Odoo 18 ERP**
 
-  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **\#**            **Bài học kỹ thuật**                     **Sự cố gốc phát hiện thực tế**                                                                                                        **Cơ chế / Phép kiểm khắc phục**
-  ----------------- ---------------------------------------- -------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------
-  1                 Cú pháp đúng ≠ nghiệp vụ đúng            Cờ is_won để NULL thay vì false làm báo cáo chuyển đổi bằng 0.                                                                         Phép kiểm C3: cấm giá trị NULL ở cột điều kiện lọc.
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  **\#**            **Bài học kỹ thuật**                        **Sự cố gốc phát hiện thực tế**                                                                                                             **Cơ chế / Phép kiểm khắc phục**
+  ----------------- ------------------------------------------- ------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------------
+  1                 Cú pháp đúng ≠ nghiệp vụ đúng               Cờ đánh dấu thành công để rỗng thay vì giá trị sai khiến báo cáo chuyển đổi bằng 0.                                                         Phép kiểm C3: cấm giá trị rỗng ở cột điều kiện lọc.
 
-  2                 Ẩn nút ≠ kiểm soát                       Bốn lần thử xpath thất bại; Kanban và API vẫn vượt qua giao diện.                                                                      Chặn ở tầng dữ liệu (15 → 17 → 19); readonly đặt ở tầng View.
+  2                 Ẩn nút ≠ kiểm soát                          Bốn lần ẩn nút giao diện thất bại; thao tác kéo thả và gọi API vẫn vượt qua được.                                                           Chặn ở tầng dữ liệu (15 → 17 → 19); đặt chỉ đọc ở tầng giao diện.
 
-  3                 API đạt ≠ giao diện đúng                 7/7 test API đạt nhưng trường x_critical_sku_count không ghi vào lead.                                                                 Phép kiểm D7: đối chiếu chéo trực tiếp snapshot ↔ crm.lead.
+  3                 API đạt ≠ giao diện đúng                    7/7 kiểm thử API đạt nhưng số SKU rủi ro rất cao không được ghi vào hồ sơ cơ hội.                                                             Phép kiểm D7: đối chiếu chéo trực tiếp bản ghi rủi ro với cơ hội.
 
-  4                 Ghi một phần ≠ thành công                Hiển thị mâu thuẫn 8,00% nằm cạnh 0 mã hàng mà không có ngoại lệ.                                                                      Hằng LEAD_SYNC_FIELDS đồng bộ đủ 5/5 trường + D7.
+  4                 Ghi một phần ≠ thành công                   Hiển thị mâu thuẫn 8,00% nằm cạnh 0 mã hàng mà không phát sinh cảnh báo lỗi.                                                                Dùng danh sách trường đồng bộ cố định đủ 5/5 trường kèm phép kiểm D7.
 
-  5                 Kiểm thử đạt ≠ có kiểm thử               Lỗi SQL làm bảng kết quả rỗng nhưng điều kiện fail=0 vẫn in \'ĐẠT\'.                                                                   Bổ sung nhánh \'Chưa kết luận được\' khi số phép chạy thiếu.
+  5                 Kiểm thử đạt ≠ có kiểm thử                  Lỗi truy vấn làm bảng kết quả rỗng nhưng điều kiện không có lỗi vẫn báo "ĐẠT".                                                              Bổ sung nhánh "Chưa kết luận được" khi số phép chạy bị thiếu.
 
-  6                 Tồn tại ≠ đúng nội dung                  56/56 XML đạt định danh nhưng sai 3 ngữ nghĩa; C4/C9 đạt nhưng ẩn mojibake, HTML escape, Markup.replace() lỗi im lặng & quyền Admin.   Kiểm theo giá trị thực + tự kiểm cấu trúc sau ghi + Mailpit & 11/11 ca savepoint/rollback.
+  6                 Tồn tại ≠ đúng nội dung                     56/56 bản ghi XML đạt định danh nhưng sai 3 ngữ nghĩa; C4/C9 đạt nhưng ẩn lỗi mã hóa tiếng Việt, lỗi thẻ HTML và quyền quản trị.              Kiểm theo giá trị thực, kiểm lại cấu trúc sau ghi, kiểm Mailpit & 11/11 ca hoàn tác.
 
-  7                 Cache Float 0.0 ≠ đã ghi DB              12/40 bản ghi 0% bị NULL trong PostgreSQL do cache mặc định ORM.                                                                       Tính toán ngay trong \@api.model_create_multi + phép kiểm D14.
+  7                 Bộ nhớ đệm số 0 ≠ đã ghi cơ sở dữ liệu      12/40 bản ghi 0% bị lưu rỗng trong PostgreSQL do cơ chế đệm mặc định của nền tảng.                                                          Tính toán ngay khi tạo bản ghi hàng loạt kèm phép kiểm D14.
 
-  8                 ORM \_\_slots\_\_ & \@ormcache           Gán thuộc tính động lên self gây 500; UPDATE psql không xóa cache.                                                                     Trả qua return value; thay đổi tham số qua set_param().
+  8                 Giới hạn thuộc tính động & đệm tham số      Gán thuộc tính động gây lỗi máy chủ 500; cập nhật thẳng bằng SQL không làm mới bộ nhớ đệm.                                                  Trả kết quả trực tiếp từ hàm; đổi tham số qua giao diện quản trị chuẩn.
 
-  9                 Log chung cursor mất khi rollback        Ngoại lệ HTTP 500 gây rollback xóa sạch dòng nhật ký lỗi.                                                                              Tách đường ghi log_isolated (cursor độc lập) + request_uid UNIQUE.
+  9                 Ghi nhật ký chung kết nối mất khi hoàn tác  Ngoại lệ HTTP 500 hoàn tác giao dịch làm xóa sạch luôn dòng nhật ký lỗi.                                                                     Tách riêng kết nối ghi nhật ký độc lập kèm mã yêu cầu duy nhất.
 
-  10                Gọi webhook trong transaction gây lệch   Nguy cơ đẩy sự kiện kích hoạt gói của một giao dịch bị hủy.                                                                            Đẩy qua cr.postcommit.add() + retry backoff (tách outbox khi tải cao).
-  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  10                Đẩy sự kiện trong giao dịch gây lệch        Nguy cơ phát thông báo kích hoạt gói của một giao dịch sau đó bị hủy.                                                                       Đẩy sau khi chốt giao dịch, thử lại trễ tăng dần (tách hàng đợi khi tải cao).
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 # PHẦN 4. NỘI DUNG ĐÓNG GÓP CHO CHƯƠNG 6 --- KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-## 6.1 -- 6.3. Kết quả đạt được và đóng góp nổi bật của phân hệ Nghiệp vụ & ERP
+## 6.1 – 6.3. Kết quả đạt được và đóng góp nổi bật của phân hệ Nghiệp vụ & ERP
 
-- **Về phân tích nghiệp vụ và chuẩn hóa dữ liệu:** Hoàn thành trọn vẹn phân tích hiện trạng theo khung 3 trục (độ trễ -- độ phân giải -- khả năng giải thích), mô hình hóa quy trình AS-IS/TO-BE (BPMN 2.0), đặc tả yêu cầu SF-EP-001 và bộ tài liệu ánh xạ dữ liệu đa nguồn 4 thành phần SF-DM-001 (phát hiện 3 điểm cần đồng bộ mã nguồn G1--G3).
+- **Về phân tích nghiệp vụ và chuẩn hóa dữ liệu:** Hoàn thành phân tích hiện trạng theo khung 3 trục (độ trễ – độ phân giải – khả năng giải thích), mô hình hóa quy trình hiện tại và mục tiêu (BPMN 2.0), đặc tả yêu cầu SF-EP-001 và bộ tài liệu ánh xạ dữ liệu đa nguồn 4 thành phần SF-DM-001 (phát hiện 3 điểm cần đồng bộ mã nguồn G1–G3).
 
-- **Về hệ thống ERP và tích hợp:** Cấu hình và lập trình hoàn chỉnh phân hệ quản trị dịch vụ trên Odoo 18 Community (module sf_risk_snapshot v18.0.1.1.5, tag dx-hotfix-20261216-final) cùng 4 module OCA thuê bao: pipeline 5 giai đoạn, 15 trường mở rộng, 9 quy tắc tự động hóa (kiểm soát kép 15 → 17 → 19 không có cửa sau cho quản trị viên), 6 mẫu thư kiểm chứng thực tế qua Mailpit, tác vụ dọn kho chống nhiễu 3 lớp, đồng bộ đối tác 3 lớp, nhật ký giao dịch bất biến 2 lớp và webhook outbound đẩy quyền lợi.
+- **Về hệ thống ERP và tích hợp:** Cấu hình và phát triển hoàn chỉnh phân hệ quản trị dịch vụ trên Odoo 18 Community cùng 4 phân hệ thuê bao OCA: quy trình 5 giai đoạn, 15 trường mở rộng, 9 quy tắc tự động hóa (kiểm soát kép 15 → 17 → 19 không có cửa sau cho quản trị viên), 6 mẫu thư kiểm chứng thực tế qua Mailpit, tác vụ dọn kho chống nhiễu 3 lớp, đồng bộ đối tác 3 lớp, nhật ký giao dịch bất biến 2 lớp và cơ chế đẩy sự kiện quyền lợi sang nền tảng AI.
 
-- **Về phương pháp kiểm chứng và đánh giá khả thi:** Xây dựng bộ kiểm chứng tự động 55 phép verify_final.sql v7 có cơ chế tự phát hiện \'chưa kết luận được\' (50/50 PASS SupplyForceAI, 51/51 PASS sf_test), 66 ca L2 Phase 1--4, 11/11 ca kiểm soát kép trên DB chính qua savepoint/rollback, kiểm chứng khôi phục thực tế bản sao lưu pg_restore (kèm SHA-256), và xây dựng mô hình chi phí -- lợi ích tách bạch hai chủ thể (tiết kiệm 97,5% bản quyền ERP 3 năm \[TT\], điểm hòa vốn 4/12 khách \[GD\]).
+- **Về phương pháp kiểm chứng và đánh giá khả thi:** Xây dựng bộ kiểm chứng tự động 55 phép có cơ chế tự phát hiện "chưa kết luận được" (50/50 phép kiểm áp dụng đạt trên cơ sở dữ liệu SupplyForceAI, 51/51 đạt trên cơ sở dữ liệu kiểm thử), 66 ca kiểm thử hành vi giai đoạn 1–4, 11/11 ca kiểm soát kép trên cơ sở dữ liệu chính qua điểm lưu tạm và hoàn tác, kiểm chứng khôi phục thực tế bản sao lưu (kèm mã kiểm tra toàn vẹn SHA-256), và xây dựng mô hình chi phí – lợi ích tách bạch hai chủ thể (tiết kiệm 97,5% bản quyền ERP trong 3 năm \[TT\], điểm hòa vốn 4/12 khách \[GD\]).
 
 ## 6.4. Hạn chế còn tồn đọng của phân hệ ERP & Tích hợp
 
-- Chưa kết nối trực tiếp hai hệ thống trên môi trường vận hành thật: phía Odoo đã hoàn thiện API tiếp nhận và webhook outbound (kiểm chứng qua mock server), nhưng đầu nhận quyền lợi và bộ đếm Redis/middleware chặn 429 phía nền tảng AI vẫn ở trạng thái \[ĐX\].
+- Chưa kết nối trực tiếp hai hệ thống trên môi trường vận hành thật: phía Odoo đã hoàn thiện giao diện tiếp nhận và đầu đẩy sự kiện (kiểm chứng qua máy chủ giả lập), nhưng đầu nhận quyền lợi và bộ đếm giới hạn tần suất HTTP 429 trên Redis phía nền tảng AI vẫn ở trạng thái \[ĐX\].
 
-- Ba quy tắc kiểm soát 15/17/19 hiện chốt chặt cổng phê duyệt (Đã duyệt), chưa bổ sung chốt chặn máy trạng thái tuần tự (state-machine guard) ngăn thao tác kéo nhảy trực tiếp sang Đang hoạt động.
+- Ba quy tắc kiểm soát 15/17/19 hiện chốt chặt cổng phê duyệt (*Đã duyệt*), chưa bổ sung cơ chế khóa chuyển trạng thái tuần tự ngăn thao tác kéo nhảy trực tiếp sang *Đang hoạt động*.
 
-- Webhook outbound đẩy qua cr.postcommit.add(\...) thực thi đồng bộ trên worker HTTP (có thể giữ worker tối đa \~21 giây nếu máy chủ đích treo ở tải đồng thời cao).
+- Luồng đẩy sự kiện sau khi chốt giao dịch hiện thực thi đồng bộ trên tiến trình xử lý HTTP, có thể giữ tiến trình tối đa khoảng 21 giây nếu máy chủ đích treo ở tải đồng thời cao.
 
-- Cấu hình nghiệp vụ nằm trong cơ sở dữ liệu (phụ thuộc bản sao lưu pg_dump để tái lập); UAT mới thực hiện đóng vai nội bộ trên cỡ mẫu đóng băng nhỏ; và các chỉ số kinh tế (Chương 5.5) ở mức mô hình giả định \[GD\] chưa đo trên chiến dịch xả hàng 90 ngày thực tế.
+- Cấu hình nghiệp vụ nằm trong cơ sở dữ liệu (cần bản sao lưu để tái lập); kiểm thử chấp nhận mới thực hiện đóng vai nội bộ trên cỡ mẫu đóng băng nhỏ; và các chỉ số kinh tế (Mục 5.5) ở mức mô hình giả định \[GD\], chưa đo trên chiến dịch xả hàng 90 ngày thực tế.
 
 ## 6.5. Hướng phát triển tiếp theo
 
-- Hoàn thiện bộ đếm Redis và middleware giới hạn tần suất 429 phía nền tảng AI để tiếp nhận trực tiếp webhook outbound từ Odoo, khép kín luồng quản trị hạn mức hai chiều; đồng thời thống nhất quy tắc xử lý đơn hoàn/số lượng âm và vá lỗi G1 trong column_mapper.py.
+- Hoàn thiện bộ đếm Redis và lớp giới hạn tần suất HTTP 429 phía nền tảng AI để tiếp nhận trực tiếp sự kiện từ Odoo, khép kín luồng quản trị hạn mức hai chiều; đồng thời thống nhất quy tắc xử lý đơn hoàn có số lượng âm và khắc phục lỗi G1 ở bộ ánh xạ dữ liệu.
 
-- Tách luồng đẩy webhook outbound từ cr.postcommit.add(\...) sang hàng đợi bất đồng bộ (bảng outbox + cron hoặc queue_job) để chống nghẽn worker HTTP ở tải cao.
+- Tách luồng đẩy sự kiện ra khỏi tiến trình HTTP sang hàng đợi bất đồng bộ để chống nghẽn khi tải đồng thời tăng cao.
 
-- Bổ sung chốt chặn chuyển trạng thái tuần tự (state-machine guard) cho giai đoạn Đang hoạt động và phát triển bộ khai báo hóa cấu hình (XML/script) đi kèm kiểm chứng theo giá trị nghiệp vụ để tái lập hoàn toàn từ mã nguồn.
+- Bổ sung cơ chế khóa chuyển trạng thái tuần tự cho giai đoạn *Đang hoạt động* và hoàn thiện công cụ khai báo hóa cấu hình đi kèm kiểm chứng theo giá trị nghiệp vụ để tái lập hoàn toàn từ mã nguồn.
 
-- Triển khai thí điểm tối thiểu một chu kỳ 90 ngày với 3--5 nhà bán hàng SME thực tế (có nhóm đối chứng) để đo lường dữ liệu vận hành thật thay thế các tham số giả định \[GD\].
+- Triển khai thí điểm tối thiểu một chu kỳ 90 ngày với 3–5 nhà bán hàng SME thực tế (có nhóm đối chứng) để đo lường dữ liệu vận hành thật thay thế các tham số giả định \[GD\].
 
 # PHỤ LỤC I. MÃ NGUỒN BỐN QUY TẮC KIỂM SOÁT VÀ ĐỐI CHIẾU MÃ KỸ THUẬT
 
@@ -653,11 +619,11 @@ Bên cạnh thảo luận về giới hạn mô hình và hiệu năng tải ở
   ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Mã**            **Nhóm**          **Kịch bản kiểm thử**                                                                    **Kết quả mong đợi / Xác minh**
   ----------------- ----------------- ---------------------------------------------------------------------------------------- -------------------------------------------------------------------------------------------------------------------------------------
-  UAT-01            Odoo              Cơ hội xuất hiện đúng trong pipeline                                                     Ở giai đoạn Mới, đủ 5 trường ERP, sinh nhắc Q1 sau 24h (EV-30, 31).
+  UAT-01            Odoo              Cơ hội xuất hiện đúng trong pipeline                                                     Ở giai đoạn Mới, đủ 5 trường ERP, sinh nhắc ERP-Q1 sau 24h (EV-30, 31).
 
   UAT-02            Odoo              Chuyển sang giai đoạn Kiểm tra                                                           Lưu được dù trống trường; \[C1\] tự ghi x_audit_by (EV-31, 34).
 
-  UAT-03            Odoo              Trưởng nhóm duyệt sang Đã duyệt                                                          Đủ 3 trường, lưu được, sinh việc Q3 cho vận hành (EV-34).
+  UAT-03            Odoo              Trưởng nhóm duyệt sang Đã duyệt                                                          Đủ 3 trường, lưu được, sinh việc ERP-Q3 cho vận hành (EV-34).
 
   UAT-04            Odoo              Chặn duyệt khi thiếu thông tin                                                           Bị chặn bởi Quy tắc 15, nêu đúng tên trường thiếu (EV-45).
 
