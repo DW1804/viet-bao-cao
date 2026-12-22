@@ -6,7 +6,7 @@
 - Khi ghép từ `phan-cua-vu.md` sang `bao-cao.md`: CHỈ thay thế đúng nội dung các mục tương ứng bằng thao tác sửa cục bộ (patch), GIỮ NGUYÊN toàn bộ đường dẫn/thẻ chèn ảnh sẵn có của `bao-cao.md`.
 - Lưu ý riêng cho Mục 4.6:
   - Xóa dòng lỗi thời "giữ chỗ chờ cho ... Mục 4.6" ở Bảng 1.1 khi rà R4.
-  - Kiểm tra lại sự lệch nhau giữa chữ minh họa `SKU-2001` (108 ngày) và ảnh Hình 4.9 đang hiển thị `SKU-1001` (218 ngày) — đánh dấu để người dùng chốt sửa cho khớp.
+  - [C02] Người dùng đã kiểm tra Hình 4.9 và xác nhận dùng `SKU-1001` (218 ngày chưa phát sinh đơn) trong Mục 4.6.2 và 4.6.3.
 - BẢO VỆ NGUYÊN VẸN (không xóa, không đổi số):
   1. Toàn bộ số liệu định lượng (VD: 940/1.335 SKU, 88/1.335 = 6,59%, GR-B06V1, bảng giá 499k/1.290k/3.900k/199k, 50/50, 51/51, BCR 0,77/1,82/2,62, 97,5%, 109.250.000đ...).
   2. Các quy ước tin cậy học thuật: `[ST]`, `[TT]`, `[GD]`, `[ĐX]`.

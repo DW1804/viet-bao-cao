@@ -277,11 +277,11 @@ MỤC LỤC
 >
 > [4.5.3. Tích hợp ERP/Odoo và cơ chế chặn khi thiếu bằng chứng 85](#tích-hợp-erpodoo-và-cơ-chế-chặn-khi-thiếu-bằng-chứng)
 >
-> [4.6.1. Luồng nhập liệu, bảng điều khiển chất lượng dữ liệu và trạng thái sẵn sàng 85](#_heading=h.3dzgi376mirp)
+> [4.6.1. Luồng nhập liệu và bảng điều khiển chất lượng dữ liệu 85](#461-luồng-nhập-liệu-và-bảng-điều-khiển-chất-lượng-dữ-liệu)
 >
-> [4.6.2. Bảng điều khiển rủi ro và hàng đợi ưu tiên SKU 85](#bảng-điều-khiển-rủi-ro-và-hàng-đợi-sku)
+> [4.6.2. Bảng điều khiển rủi ro và hàng đợi SKU 85](#462-bảng-điều-khiển-rủi-ro-và-hàng-đợi-sku)
 >
-> [4.6.3. Trang chi tiết SKU, giải thích, nguồn gốc dữ liệu và lịch sử xử lý 85](#trang-chi-tiết-sku-và-giải-thích)
+> [4.6.3. Trang chi tiết SKU và giải thích 85](#463-trang-chi-tiết-sku-và-giải-thích)
 >
 > [4.7.1. Xác thực, phân quyền theo vai trò và cô lập phạm vi dữ liệu 86](#xác-thực-rbac-và-cô-lập-workspace)
 >
